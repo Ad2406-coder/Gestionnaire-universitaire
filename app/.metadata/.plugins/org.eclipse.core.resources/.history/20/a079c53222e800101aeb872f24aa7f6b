@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.text.Font?>
+
+<VBox spacing="20" style="-fx-background-color: #f4f4f9;" xmlns:fx="http://javafx.com/fxml" fx:controller="controleurs.GroupeCreaController">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <fx:include fx:id="navBar" source="NavBar.fxml" />
+
+    <HBox spacing="15" alignment="CENTER_LEFT" 
+          style="-fx-background-color: white; -fx-padding: 15; -fx-border-color: #dee2e6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);">
+        
+        <VBox spacing="5">
+            <Label text="PROMOTION" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #7f8c8d;"/>
+            <ComboBox fx:id="comboPromo" onAction="#chargerStatsPromo" prefWidth="150" style="-fx-background-radius: 5;"/>
+        </VBox>
+
+        <Separator orientation="VERTICAL" />
+
+        <VBox spacing="5">
+            <Label text="CIBLE DE PUBLICATION" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #7f8c8d;"/>
+            <ComboBox fx:id="comboCiblePublication" prefWidth="180" style="-fx-background-radius: 5;"/>
+        </VBox>
+
+        <VBox spacing="5" alignment="CENTER_LEFT">
+            <Label text="DATE ACTUELLE" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #7f8c8d;"/>
+            <Label fx:id="lblDateActuellePubli" text="Aucune" style="-fx-font-weight: bold; -fx-text-fill: #2980b9; -fx-font-size: 13px;"/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="PLANIFICATION" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #7f8c8d;"/>
+            <HBox spacing="5">
+                <DatePicker fx:id="datePublication" prefWidth="130" style="-fx-background-radius: 5 0 0 5;"/>
+                <Button text="Modifier" onAction="#modifierDatePublication" 
+                        style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-background-radius: 0 5 5 0; -fx-cursor: hand;"/>
+            </HBox>
+        </VBox>
+
+        <Region HBox.hgrow="ALWAYS" />
+
+        <HBox spacing="10" alignment="CENTER_RIGHT">
+            <Button text="PUBLIER DIRECT" onAction="#publierMaintenant" prefHeight="40" 
+                    style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;"/>
+            <Button text="Supprimer" onAction="#supprimerGroupes" prefHeight="40" 
+                    style="-fx-background-color: #a50044; -fx-text-fill: white; -fx-background-radius: 5; -fx-cursor: hand;"/>
+        </HBox>
+    </HBox>
+
+    <HBox spacing="20">
+        <VBox alignment="CENTER" style="-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 10; -fx-border-color: #e0e0e0; -fx-border-radius: 10;" HBox.hgrow="ALWAYS">
+            <Label text="Total Étudiants" style="-fx-text-fill: #95a5a6; -fx-font-weight: bold;"/>
+            <Label fx:id="lblTotalEtu" text="0" style="-fx-font-size: 26; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" />
+        </VBox>
+        <VBox alignment="CENTER" style="-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 10; -fx-border-color: #e0e0e0; -fx-border-radius: 10;" HBox.hgrow="ALWAYS">
+            <Label text="Redoublants" style="-fx-text-fill: #95a5a6; -fx-font-weight: bold;"/>
+            <Label fx:id="lblTotalRedoublants" text="0" style="-fx-font-size: 26; -fx-font-weight: bold; -fx-text-fill: #e67e22;" />
+        </VBox>
+        <VBox alignment="CENTER" style="-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 10; -fx-border-color: #e0e0e0; -fx-border-radius: 10;" HBox.hgrow="ALWAYS">
+            <Label text="Apprentis" style="-fx-text-fill: #95a5a6; -fx-font-weight: bold;"/>
+            <Label fx:id="lblTotalApprentis" text="0" style="-fx-font-size: 26; -fx-font-weight: bold; -fx-text-fill: #9b59b6;" />
+        </VBox>
+    </HBox>
+
+    <HBox spacing="15" VBox.vgrow="ALWAYS">
+        
+        <VBox spacing="15" style="-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 10; -fx-border-color: #3498db; -fx-border-width: 2 0 0 0;" prefWidth="380">
+            <Label text="Personnalisation des Critères" style="-fx-font-weight: bold; -fx-text-fill: #3498db; -fx-font-size: 14px;"/>
+            
+            <ScrollPane fitToWidth="true" prefHeight="250" style="-fx-background-color: transparent; -fx-background: white;">
+                <GridPane hgap="10" vgap="15">
+                    <padding><Insets top="5" right="5" bottom="5" left="5"/></padding>
+                    
+                    <CheckBox fx:id="chkBac" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                    <Label text="Diversité des Bacs" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                    <Slider fx:id="sldBac" min="0" max="1.0" value="0.5" disable="${!chkBac.selected}" GridPane.columnIndex="2" GridPane.rowIndex="0" HBox.hgrow="ALWAYS"/>
+                    
+                    <CheckBox fx:id="chkGenre" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                    <Label text="Parité H/F" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                    <Slider fx:id="sldGenre" min="0" max="1.0" value="0.5" disable="${!chkGenre.selected}" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                    
+                    <CheckBox fx:id="chkCovoit" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                    <Label text="Covoiturage" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                    <Slider fx:id="sldCovoit" min="0" max="1.0" value="0.5" disable="${!chkCovoit.selected}" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
+                    
+                    <CheckBox fx:id="chkNotes" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                    <Label text="Équilibre Notes" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                    <Slider fx:id="sldNotes" min="0" max="1.0" value="0.5" disable="${!chkNotes.selected}" GridPane.columnIndex="2" GridPane.rowIndex="3"/>
+
+                    <CheckBox fx:id="chkAlternance" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                    <Label text="Mixité Alternants" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                    <Slider fx:id="sldAlternance" min="0" max="1.0" value="0.5" disable="${!chkAlternance.selected}" GridPane.columnIndex="2" GridPane.rowIndex="4"/>
+                </GridPane>
+            </ScrollPane>
+
+            <VBox spacing="10" alignment="CENTER_LEFT" style="-fx-background-color: #fcfcfc; -fx-padding: 10; -fx-background-radius: 5;">
+                <HBox spacing="15">
+                    <RadioButton fx:id="rbTD" text="TD" selected="true" onAction="#calculerNbGroupes" style="-fx-cursor: hand;">
+                        <toggleGroup><ToggleGroup fx:id="typeGroup"/></toggleGroup>
+                    </RadioButton>
+                    <RadioButton fx:id="rbTP" text="TP" toggleGroup="$typeGroup" onAction="#calculerNbGroupes" style="-fx-cursor: hand;"/>
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="Taille : "/>
+                    <Spinner fx:id="spinTaille" prefWidth="80" editable="true" />
+                    <Label fx:id="lblInfoGroupes" text="Estimation : 0" style="-fx-font-style: italic; -fx-text-fill: #7f8c8d;"/>
+                </HBox>
+            </VBox>
+
+            <Button text="GÉNÉRER GROUPES" onAction="#genererGloutonManuel" maxWidth="Infinity" 
+                    style="-fx-background-color: #34495e; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10; -fx-background-radius: 5; -fx-cursor: hand;"/>
+        </VBox>
+
+        <VBox spacing="15" style="-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 10; -fx-border-color: #34495e; -fx-border-width: 2 0 0 0;" prefWidth="250">
+            <Label text="Modèles Prédéfinis" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+            
+            <VBox spacing="8" style="-fx-background-color: #f9f9f9; -fx-padding: 10; -fx-background-radius: 5;">
+                <Label text="Type :" style="-fx-font-size: 11px;"/>
+                <HBox spacing="10">
+                    <RadioButton fx:id="rbTD2" text="TD" selected="true" style="-fx-cursor: hand;">
+                        <toggleGroup><ToggleGroup fx:id="typeGroup2"/></toggleGroup>
+                    </RadioButton>
+                    <RadioButton fx:id="rbTP2" text="TP" toggleGroup="$typeGroup2" style="-fx-cursor: hand;"/>
+                </HBox>
+            </VBox>
+            
+            <VBox spacing="8">
+                <Label text="Taille visée :" style="-fx-font-size: 11px;"/>
+                <Spinner fx:id="spinTaille2" maxWidth="Infinity" editable="true" />
+                <Label fx:id="lblInfoGroupes2" text="Estimation : 0" style="-fx-font-style: italic; -fx-text-fill: #7f8c8d;"/>
+            </VBox>
+
+            <ComboBox fx:id="comboGloutons" promptText="Choisir un algo..." maxWidth="Infinity" style="-fx-background-radius: 5;"/>
+            
+            <Region VBox.vgrow="ALWAYS" />
+            <Button text="LANCER MODÈLE" onAction="#genererGloutonListe" maxWidth="Infinity" 
+                    style="-fx-background-color: #34495e; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10; -fx-background-radius: 5; -fx-cursor: hand;"/>
+        </VBox>
+
+        <VBox spacing="15" style="-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 10; -fx-border-color: #7f8c8d; -fx-border-width: 2 0 0 0;" HBox.hgrow="ALWAYS">
+            <Label text="Groupes de la Promo" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+            <ListView fx:id="listGroupes" VBox.vgrow="ALWAYS" 
+                      style="-fx-background-radius: 5; -fx-border-color: #eee; -fx-border-radius: 5;"/>
+            <HBox spacing="10">
+                <Button text="Voir Membres" onAction="#voirMembres" HBox.hgrow="ALWAYS" maxWidth="Infinity"
+                        style="-fx-background-color: #ecf0f1; -fx-text-fill: #2c3e50; -fx-cursor: hand;"/>
+                <Button text="+ Commentaire" onAction="#ajouterCommentaire" HBox.hgrow="ALWAYS" maxWidth="Infinity"
+                        style="-fx-background-color: #ecf0f1; -fx-text-fill: #2c3e50; -fx-cursor: hand;"/>
+            </HBox>
+        </VBox>
+    </HBox>
+</VBox>

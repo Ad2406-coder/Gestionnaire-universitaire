@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox spacing="20" style="-fx-background-color: #f4f4f9;" xmlns:fx="http://javafx.com/fxml" fx:controller="controleurs.EnseignantController.java">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <fx:include fx:id="navBar" source="NavBar.fxml" />
+
+    <HBox spacing="15" alignment="CENTER_LEFT" 
+          style="-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);">
+        
+        <VBox spacing="5">
+            <Label text="PROMOTION" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #7f8c8d;"/>
+            <ComboBox fx:id="comboPromo" onAction="#handlePromoSelection" prefWidth="180" promptText="Choisir une promo..."/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="GROUPE (TD/TP)" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #7f8c8d;"/>
+            <ComboBox fx:id="comboGroupe" onAction="#handleGroupeSelection" prefWidth="180" promptText="Tous les groupes"/>
+        </VBox>
+        
+        <Region HBox.hgrow="ALWAYS" />
+        
+        <Button text="Réinitialiser Filtres" onAction="#resetFiltres" 
+                style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-cursor: hand;"/>
+    </HBox>
+
+    <VBox VBox.vgrow="ALWAYS" style="-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 10;">
+        <Label text="Liste des Enseignants" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+        <TableView fx:id="tableEnseignants" VBox.vgrow="ALWAYS" style="-fx-margin-top: 10;">
+            <columns>
+                <TableColumn fx:id="colNom" text="Nom" prefWidth="120"/>
+                <TableColumn fx:id="colPrenom" text="Prénom" prefWidth="120"/>
+                <TableColumn fx:id="colGenre" text="Genre" prefWidth="80"/>
+                <TableColumn fx:id="colMatiere" text="Matière(s)" prefWidth="250"/>
+                <TableColumn fx:id="colRole" text="Rôle" prefWidth="120"/>
+            </columns>
+            <placeholder>
+                <Label text="Aucun enseignant trouvé pour cette sélection."/>
+            </placeholder>
+        </TableView>
+    </VBox>
+</VBox>

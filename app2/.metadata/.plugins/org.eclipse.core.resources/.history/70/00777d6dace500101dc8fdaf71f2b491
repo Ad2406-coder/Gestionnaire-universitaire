@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox spacing="20" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" 
+      fx:controller="controleurs.EtudiantController" style="-fx-background-color: white;">
+    
+    <fx:include source="NavBar.fxml"/>
+
+    <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: white;">
+        <VBox spacing="25" style="-fx-padding: 20;">
+            
+            <VBox spacing="15" style="-fx-border-color: #0c0d16; -fx-border-width: 0 0 0 5; -fx-padding: 0 0 0 15;">
+                <Label text="Informations Personnelles" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #0c0d16;" />
+                
+                <GridPane hgap="40" vgap="12">
+                    <Label text="N° Étudiant :" style="-fx-font-weight: bold;" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                    <Label fx:id="numEtuLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                    
+                    <Label text="Nom :" style="-fx-font-weight: bold;" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                    <Label fx:id="nomEtuLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                    
+                    <Label text="Prénom :" style="-fx-font-weight: bold;" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                    <Label fx:id="prenomEtuLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                    <Label text="Genre :" style="-fx-font-weight: bold;" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                    <Label fx:id="genreEtuLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+                    <Label text="Mail Pro :" style="-fx-font-weight: bold;" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                    <Label fx:id="mailProLabel" text="..." GridPane.columnIndex="3" GridPane.rowIndex="0" />
+                    
+                    <Label text="Mail Perso :" style="-fx-font-weight: bold;" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                    <Label fx:id="mailPersoLabel" text="..." GridPane.columnIndex="3" GridPane.rowIndex="1" />
+                    
+                    <Label text="Adresse :" style="-fx-font-weight: bold;" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                    <Label fx:id="addrLabel" text="..." GridPane.columnIndex="3" GridPane.rowIndex="2" />
+                </GridPane>
+            </VBox>
+
+            <Separator />
+
+            <VBox spacing="15" style="-fx-border-color: #a50044; -fx-border-width: 0 0 0 5; -fx-padding: 0 0 0 15;">
+                <Label text="Cursus et Scolarité" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #a50044;" />
+                
+                <GridPane hgap="40" vgap="12">
+                    <Label text="Baccalauréat :" style="-fx-font-weight: bold;" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                    <Label fx:id="bacLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                    
+                    <Label text="Promotion :" style="-fx-font-weight: bold;" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                    <Label fx:id="promoLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                    
+                    <Label text="Groupe :" style="-fx-font-weight: bold;" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                    <Label fx:id="groupLabel" text="..." GridPane.columnIndex="3" GridPane.rowIndex="0" />
+                    
+                    <Label text="Parcours :" style="-fx-font-weight: bold;" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                    <Label fx:id="parcourLabel" text="..." GridPane.columnIndex="3" GridPane.rowIndex="1" />
+                </GridPane>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+</VBox>

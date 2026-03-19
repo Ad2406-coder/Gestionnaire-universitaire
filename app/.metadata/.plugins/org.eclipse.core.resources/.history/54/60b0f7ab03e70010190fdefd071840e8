@@ -1,0 +1,15 @@
+package Base;
+
+public class Repond {
+    private Etudiant etudiant;
+    private Sondage sondage;
+    private Question question;
+    private String reponseDonnee;
+
+    public Repond(Etudiant e, Sondage s, Question q, String rep) {
+        this.etudiant = e;
+        this.sondage = s;
+        this.question = q;
+        this.reponseDonnee = rep;
+    }
+}

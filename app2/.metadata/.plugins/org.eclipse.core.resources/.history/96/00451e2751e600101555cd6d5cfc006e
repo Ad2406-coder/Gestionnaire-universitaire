@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox spacing="15" style="-fx-background-color: #f0f2f5;" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controleurs.EnsembleEnseignantController">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <children>
+        <Label text="Tableau de Bord Enseignant" style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+
+        <HBox spacing="15" alignment="CENTER">
+            <VBox alignment="CENTER" prefWidth="160" prefHeight="80" style="-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);">
+                <Label text="Étudiants" style="-fx-text-fill: #7f8c8d;"/>
+                <Label fx:id="lblTotalEtudiants" text="0" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #3498db;"/>
+            </VBox>
+            <VBox alignment="CENTER" prefWidth="160" prefHeight="80" style="-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);">
+                <Label text="Groupes" style="-fx-text-fill: #7f8c8d;"/>
+                <Label fx:id="lblTotalGroupes" text="0" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #2ecc71;"/>
+            </VBox>
+            <VBox alignment="CENTER" prefWidth="160" prefHeight="80" style="-fx-background-color: #fdfefe; -fx-border-color: #8e44ad; -fx-border-radius: 10;">
+                <Label text="Moy. Groupe" style="-fx-text-fill: #8e44ad;"/>
+                <Label fx:id="lblMoyenneGroupe" text="0.00" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #8e44ad;"/>
+            </VBox>
+        </HBox>
+
+        <HBox spacing="15" alignment="CENTER_LEFT" style="-fx-background-color: white; -fx-padding: 10; -fx-background-radius: 10;">
+            <ComboBox fx:id="comboPromo" promptText="Promotion" prefWidth="150" />
+            <ComboBox fx:id="comboGroupe" promptText="Groupe" prefWidth="150" />
+            <Button text="Réinitialiser" onAction="#reinitialiserFiltres" style="-fx-background-color: #e74c3c; -fx-text-fill: white;" />
+        </HBox>
+
+        <SplitPane dividerPositions="0.6" orientation="VERTICAL" VBox.vgrow="ALWAYS">
+            <items>
+                <TableView fx:id="tableEtudiants">
+                    <columns>
+                        <TableColumn fx:id="colNom" text="Nom" prefWidth="150"/>
+                        <TableColumn fx:id="colPrenom" text="Prénom" prefWidth="150"/>
+                        <TableColumn fx:id="colGroupe" text="Groupe" prefWidth="120"/>
+                        <TableColumn fx:id="colMoyenne" text="Moy. Générale" prefWidth="120"/>
+                    </columns>
+                </TableView>
+
+                <ScrollPane fitToWidth="true" style="-fx-background-color: white;">
+                    <VBox fx:id="detailPane" spacing="10" visible="false" style="-fx-padding: 15; -fx-background-color: white;">
+                        <HBox spacing="20">
+                            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                <Label fx:id="detNomComplet" text="NOM Prénom" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+                                <Label fx:id="detInfoBase" text="Promo - Groupe - Parcours" style="-fx-text-fill: #7f8c8d;"/>
+                                <Label fx:id="detMail" text="mail@univ-poitiers.fr" />
+                            </VBox>
+                            <VBox alignment="TOP_RIGHT" spacing="5">
+                                <Label fx:id="detBac" text="BAC: S" style="-fx-background-color: #ecf0f1; -fx-padding: 5;"/>
+                                <Label fx:id="detApprentissage" text="Apprentissage" style="-fx-background-color: #d5f5e3; -fx-padding: 5;" visible="false"/>
+                            </VBox>
+                        </HBox>
+                        <Separator />
+                        <HBox spacing="30">
+                            <VBox spacing="5" fx:id="vboxNotes" prefWidth="300">
+                                <Label text="Moyennes par matière :" style="-fx-font-weight: bold;"/>
+                                </VBox>
+                            <VBox spacing="5" fx:id="vboxCovoit">
+                                <Label text="Partenaires Covoit :" style="-fx-font-weight: bold;"/>
+                                </VBox>
+                        </HBox>
+                    </VBox>
+                </ScrollPane>
+            </items>
+        </SplitPane>
+    </children>
+</VBox>

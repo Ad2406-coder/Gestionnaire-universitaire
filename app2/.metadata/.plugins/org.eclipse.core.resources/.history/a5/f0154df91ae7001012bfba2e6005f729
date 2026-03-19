@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="controleurs.EtudiantController" style="-fx-background-color: #f4f7f6;">
+    
+    <fx:include fx:id="navBar" source="NavBar.fxml" />
+    
+    <top>
+        <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: white; -fx-border-color: #dee2e6; -fx-border-width: 0 0 1 0;">
+            <HBox spacing="15" alignment="CENTER_LEFT">
+                <Label text="Filtrer par Promo :" style="-fx-font-weight: bold;"/>
+                <ComboBox fx:id="comboPromoFilter" prefWidth="200" promptText="Toutes les promotions" />
+                <Button text="🔄" onAction="#resetFilter">
+				    <tooltip>
+				        <Tooltip text="Réinitialiser le filtre"/>
+				    </tooltip>
+				</Button>
+                
+                <Separator orientation="VERTICAL" />
+                
+                <Button text="+ Étudiant" onAction="#ajouterEtudiant" style="-fx-background-color: #28a745; -fx-text-fill: white;"/>
+                <Button text="- Supprimer" onAction="#supprimerEtudiant" style="-fx-background-color: #dc3545; -fx-text-fill: white;"/>
+                
+                <Separator orientation="VERTICAL" />
+                
+                <Button text="📂 Importer Notes (.csv)" onAction="#importerNotes" style="-fx-background-color: #6f42c1; -fx-text-fill: white;"/>
+                <Button text="💾 Exporter Données (.csv)" onAction="#exporterDonnees" style="-fx-background-color: #17a2b8; -fx-text-fill: white;"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <TableView fx:id="tableEtudiants" style="-fx-padding: 10;">
+            <columns>
+                <TableColumn fx:id="colNum" text="N°" prefWidth="50"/>
+                <TableColumn fx:id="colNom" text="Nom" prefWidth="100"/>
+                <TableColumn fx:id="colPrenom" text="Prénom" prefWidth="100"/>
+                <TableColumn fx:id="colPromo" text="Promotion" prefWidth="120"/>
+                <TableColumn fx:id="colMail" text="Email Pro" prefWidth="180"/>
+                <TableColumn fx:id="colMoyenne" text="Moyenne Gen." prefWidth="100"/>
+            </columns>
+            <placeholder>
+                <Label text="Aucun étudiant dans la liste" />
+            </placeholder>
+        </TableView>
+    </center>
+    
+    <bottom>
+        <HBox style="-fx-padding: 5;">
+            <Label fx:id="lblStatus" text="Prêt" style="-fx-text-fill: grey;"/>
+        </HBox>
+    </bottom>
+</BorderPane>

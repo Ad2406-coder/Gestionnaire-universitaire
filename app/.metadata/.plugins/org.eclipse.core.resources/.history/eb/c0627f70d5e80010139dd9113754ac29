@@ -1,0 +1,155 @@
+package controleurs;
+
+import Appli.main;
+import Base.Etudiant;
+import Base.Note;
+import Base.Sondage;
+import API.APIClient;
+import API.GsonManager;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.Hyperlink;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+
+public class infoEtudiantController {
+
+    @FXML private Label numEtuLabel;
+    @FXML private Label nomEtuLabel;
+    @FXML private Label prenomEtuLabel;
+    @FXML private Label genreEtuLabel;
+    @FXML private Label mailProEtuLabel;
+    @FXML private Label mailPersoEtuLabel;
+    @FXML private Label addrEtuLabel;
+    @FXML private Label promoLabel;
+    @FXML private TableView<Note> tableNotes;
+    @FXML private TableColumn<Note, String> colSemestre;
+    @FXML private TableColumn<Note, String> colMatiere;
+    @FXML private TableColumn<Note, Double> colNote;
+    @FXML private TableColumn<Note, Double> colNoteMax;
+    
+    @FXML private VBox containerSondages; // La VBox critique pour tes liens
+    @FXML private NavBarController navBarController;
+
+    private APIClient apiClient = new APIClient();
+
+    @FXML
+    public void initialize() {
+        try {
+            // 1. Récupérer l'utilisateur de la session (celui du login)
+            Etudiant sessionUser = (Etudiant) main.getCurrentUser();
+            
+            // 2. Charger les données complètes via la Vue SQL
+            String fullData = apiClient.getRawJson("VueEtu1", String.valueOf(sessionUser.getnum()));
+            
+            // 3. Parser avec le Gson dédié (remplit les listes dans GsonManager)
+            Etudiant etuComplet = GsonManager.createSondagePageGson().fromJson(fullData, Etudiant.class);
+
+            // 4. Mise à jour de l'affichage avec l'objet complet
+            if (etuComplet != null) {
+                numEtuLabel.setText(String.valueOf(etuComplet.getnum()));
+                nomEtuLabel.setText(etuComplet.getNom());
+                prenomEtuLabel.setText(etuComplet.getPrenom());
+                genreEtuLabel.setText(etuComplet.getGenre());
+                mailProEtuLabel.setText(etuComplet.getmailpro());
+                mailPersoEtuLabel.setText(etuComplet.getmailperso() != null ? etuComplet.getmailperso() : "Non renseigné");
+                addrEtuLabel.setText(etuComplet.getaddr() != null ? etuComplet.getaddr() : "Non renseignée");
+
+                if (etuComplet.getPromotion() != null) {
+                    promoLabel.setText(etuComplet.getPromotion().getNomPromo());
+                }
+            }
+
+            // 5. Affichage de la liste des sondages
+            updateSondagesList();
+
+            if (navBarController != null) {
+                navBarController.updateNav(0);
+            }
+            
+            
+            
+        } catch (Exception e) {
+            System.err.println("Erreur lors de l'initialisation des infos étudiant");
+            e.printStackTrace();
+        }
+    }
+
+    private void updateSondagesList() {
+        if (containerSondages == null) return;
+        containerSondages.getChildren().clear();
+
+        for (Sondage s : GsonManager.listSondages) {
+            // La ligne (Row)
+            HBox row = new HBox();
+            row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            row.setSpacing(15);
+            row.setPadding(new javafx.geometry.Insets(8, 15, 8, 15));
+            
+            // Style de ligne : fond blanc, bordure légère en bas pour séparer
+            row.setStyle("-fx-background-color: white; -fx-border-color: #f0f0f0; -fx-border-width: 0 0 1 0;");
+
+            // 1. Colonne Nom
+            Label name = new Label(s.getNomSondage());
+            name.setPrefWidth(300);
+            name.setStyle("-fx-font-weight: bold;");
+
+            // 2. Colonne Date
+            java.text.SimpleDateFormat outFmt = new java.text.SimpleDateFormat("dd/MM/yyyy");
+            String dFin = s.getDateFin() != null ? outFmt.format(s.getDateFin()) : "--";
+            Label lblDate = new Label(dFin);
+            lblDate.setPrefWidth(120);
+            lblDate.setStyle("-fx-text-fill: #666666;");
+
+            // 3. Colonne Statut (Badge)
+            boolean repondu = aDejaRepondu(s.getNumSondage());
+            Label lblStatut = new Label(repondu ? "Répondu" : "En attente");
+            lblStatut.setPrefWidth(100);
+            lblStatut.setStyle(repondu ? "-fx-text-fill: #28a745;" : "-fx-text-fill: #dc3545;");
+
+            // 4. Espaceur
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+
+            // 5. Colonne Bouton d'action
+            Button btn = new Button();
+            btn.setPrefWidth(100);
+            
+            if (s.estTerminer()) {
+                btn.setText("Expiré");
+                btn.setDisable(true);
+                row.setOpacity(0.5);
+            } else {
+                btn.setText(repondu ? "Modifier" : "Répondre");
+                btn.setCursor(javafx.scene.Cursor.HAND);
+                btn.setStyle(repondu ? "" : "-fx-background-color: #a50044; -fx-text-fill: white;");
+                btn.setOnAction(e -> ouvrirSondage(s));
+            }
+
+            // Assemblage de la ligne
+            row.getChildren().addAll(name, lblDate, lblStatut, spacer, btn);
+            
+            // Petit effet au survol de la ligne
+            row.setOnMouseEntered(e -> row.setStyle("-fx-background-color: #f8f9fa; -fx-border-color: #f0f0f0; -fx-border-width: 0 0 1 0;"));
+            row.setOnMouseExited(e -> row.setStyle("-fx-background-color: white; -fx-border-color: #f0f0f0; -fx-border-width: 0 0 1 0;"));
+
+            containerSondages.getChildren().add(row);
+        }
+    }
+
+    /**
+     * Vérifie si le sondage est présent dans la liste des réponses chargées par le Gson
+     */
+    private boolean aDejaRepondu(int idSondage) {
+        for (Base.Repond r : GsonManager.listReponses) {
+            if (r.getSondage().getNumSondage() == idSondage) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

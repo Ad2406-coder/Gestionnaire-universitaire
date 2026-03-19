@@ -1,0 +1,112 @@
+package controleurs;
+
+import Base.*;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
+public class GestionEnseignantController {
+
+    @FXML private TableView<Enseignant> tableEnseignants;
+    @FXML private TableColumn<Enseignant, String> colNom, colPrenom, colGenre, colMatiere, colRole;
+    @FXML private NavBarController navBarController;
+
+    @FXML
+    public void initialize() {
+        colNom.setCellValueFactory(new PropertyValueFactory<>("nom")); 
+        colPrenom.setCellValueFactory(new PropertyValueFactory<>("prenom"));
+        colGenre.setCellValueFactory(new PropertyValueFactory<>("genreEnsei"));
+        colRole.setCellValueFactory(new PropertyValueFactory<>("role"));
+        
+        colMatiere.setCellFactory(column -> new TableCell<Enseignant, String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || getTableRow() == null || getTableRow().getItem() == null) {
+                    setText(null);
+                } else {
+                    Enseignant ens = getTableRow().getItem();
+                    setText(String.join(", ", ens.getToutesLesMatieres()));
+                }
+            }
+        });
+
+        tableEnseignants.setItems(FXCollections.observableArrayList(Enseignant.ListEnseignant));
+        if(navBarController != null) navBarController.updateNav(5); 
+    }
+
+    @FXML
+    private void handleAjouterEnseignant() {
+        // Pour l'exemple, on crée un enseignant générique. 
+        // En production, vous ouvririez ici une fenêtre (Stage) avec un formulaire.
+        Enseignant nouvelEns = new Enseignant(
+            Enseignant.ListEnseignant.size() + 1, "NOM", "Prénom", "M", 
+            "pro@univ.fr", "perso@mail.com", "Adresse", "ENSEIGNANT"
+        );
+        tableEnseignants.setItems(FXCollections.observableArrayList(Enseignant.ListEnseignant));
+    }
+
+    @FXML
+    private void handleModifierRole() {
+        Enseignant selectionne = tableEnseignants.getSelectionModel().getSelectedItem();
+        if (selectionne == null) {
+            afficherAlerte("Aucune sélection", "Veuillez sélectionner un enseignant à modifier.");
+            return;
+        }
+
+        // Liste des rôles autorisés (basée sur ton constructeur dans Enseignant.java)
+        List<String> choix = Arrays.asList(
+            "ENSEIGNANT", 
+            "RESPONSABLE D’ANNÉE", 
+            "RESPONSABLE SEMESTRE", 
+            "RESPONSABLE DE FORMATION",
+            "RESPONSABLE DE FILIÈRE"
+        );
+
+        ChoiceDialog<String> dialog = new ChoiceDialog<>(selectionne.getRole(), choix);
+        dialog.setTitle("Modifier le rôle");
+        dialog.setHeaderText("Modification pour " + selectionne.getNomComplet());
+        dialog.setContentText("Nouveau rôle :");
+
+        Optional<String> result = dialog.showAndWait();
+        result.ifPresent(nouveauRole -> {
+            // ACTION : On modifie le rôle directement sur l'objet sélectionné
+            selectionne.setRole(nouveauRole);
+            
+            // On rafraîchit la table pour voir le changement immédiatement
+            tableEnseignants.refresh();
+        });
+    }
+
+    @FXML
+    private void handleSupprimerEnseignant() {
+        Enseignant selectionne = tableEnseignants.getSelectionModel().getSelectedItem();
+        if (selectionne == null) {
+            afficherAlerte("Aucune sélection", "Veuillez sélectionner un enseignant à supprimer.");
+            return;
+        }
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Confirmation de suppression");
+        alert.setHeaderText("Supprimer " + selectionne.getNomComplet() + " ?");
+        alert.setContentText("Cette action est irréversible.");
+
+        if (alert.showAndWait().get() == ButtonType.OK) {
+            Enseignant.ListEnseignant.remove(selectionne);
+            tableEnseignants.getItems().remove(selectionne);
+        }
+    }
+
+    private void afficherAlerte(String titre, String message) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle(titre);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+}

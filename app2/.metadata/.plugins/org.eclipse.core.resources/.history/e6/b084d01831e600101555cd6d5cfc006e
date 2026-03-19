@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="15" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controleurs.GroupesController" style="-fx-padding: 20;">
+    <children>
+        <Label text="Gestion des Groupes" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+        
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Afficher le groupe :"/>
+            <ComboBox fx:id="groupeCombo" prefWidth="150" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="lblCompteur" text="Nombre d'étudiants : 0" />
+        </HBox>
+
+        <TableView fx:id="tableEtudiants" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colNom" text="Nom" prefWidth="150" />
+                <TableColumn fx:id="colPrenom" text="Prénom" prefWidth="150" />
+                <TableColumn fx:id="colGroupe" text="Nom du Groupe" prefWidth="150" />
+            </columns>
+        </TableView>
+    </children>
+</VBox>

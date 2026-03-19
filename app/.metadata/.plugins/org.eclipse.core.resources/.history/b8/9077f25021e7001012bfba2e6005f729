@@ -1,0 +1,31 @@
+package Base;
+
+import java.util.ArrayList;
+
+public class Promotion {
+//////// Attributs 
+    private int numPromo;
+    private Semestre numSemestre;
+    private int annee ;
+    public static ArrayList<Promotion> ListPromo = new  ArrayList<Promotion>();
+
+//////// Constructeur avec paramètres 
+    public Promotion(int numPromo, Semestre numSemestre, int annee) {
+        this.numPromo = numPromo;
+        this.numSemestre = numSemestre;
+        this.annee = annee;
+        ListPromo.add(this);
+    }
+
+
+//////// Getter / Setter 
+
+
+
+public String getNomPromo() {
+	return "promotion " + annee +numSemestre.getNomSemestre();
+}
+
+//////// Fonction 
+
+}

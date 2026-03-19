@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" 
+      fx:controller="controleurs.NavBarController"
+      fx:id="buttonContainer" 
+      spacing="10" alignment="CENTER_LEFT"
+      style="-fx-background-color: #f4f4f4; -fx-padding: 10; -fx-border-color: #e0e0e0; -fx-border-width: 0 0 1 0;">
+    
+    </HBox>

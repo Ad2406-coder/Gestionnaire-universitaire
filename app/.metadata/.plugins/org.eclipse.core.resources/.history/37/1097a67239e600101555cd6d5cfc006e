@@ -1,0 +1,125 @@
+package controleurs;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import java.util.ArrayList;
+import Appli.main;
+import Base.Etudiant;
+
+public class GroupesController {
+
+    @FXML private TableView<Etudiant> tableEtudiants;
+    @FXML private TableColumn<Etudiant, String> colNom;
+    @FXML private TableColumn<Etudiant, String> colPrenom;
+    @FXML private TableColumn<Etudiant, String> colGenre;
+    @FXML private TableColumn<Etudiant, String> colBac;
+    @FXML private TableColumn<Etudiant, String> colMail;
+    @FXML private TableColumn<Etudiant, String> colGroupe;
+    
+    @FXML private ComboBox<String> groupeCombo;
+    @FXML private Label lblCompteur;
+    @FXML private NavBarController navBarController;
+
+    private ObservableList<Etudiant> tousLesEtudiants = FXCollections.observableArrayList();
+    
+    @FXML
+    @FXML
+    public void initialize() {    
+        Etudiant cUser = (Etudiant)main.getCurrentUser();
+        ArrayList<String> options = new ArrayList<>();
+        options.add("Tous"); // <-- IMPORTANT pour voir tout le monde
+
+        if(cUser != null && cUser.getGroup() != null) {
+            if(cUser.getGroup().issetGroupTD()){
+                options.add(cUser.getGroup().getGroupTD().getNomGroupTD());
+            }
+            if(cUser.getGroup().issetGroupTP()){
+                options.add(cUser.getGroup().getGroupTP().getNomGroupTP());
+            }
+        }
+        
+        groupeCombo.getItems().setAll(options);   
+        groupeCombo.setValue("Tous"); // Valeur par défaut
+        
+        // 1. Liaisons standards
+        colNom.setCellValueFactory(new PropertyValueFactory<>("nomEtu")); // Vérifie que c'est bien nomEtu dans Etudiant.java
+        colPrenom.setCellValueFactory(new PropertyValueFactory<>("prenomEtu"));
+        colGenre.setCellValueFactory(new PropertyValueFactory<>("genreEtu"));
+        colMail.setCellValueFactory(new PropertyValueFactory<>("mailProEtu"));
+        
+        // 2. Sécurisation de la colonne Bac
+        colBac.setCellValueFactory(cellData -> {
+            if (cellData.getValue() != null && cellData.getValue().getBac() != null) {
+                return new SimpleStringProperty(cellData.getValue().getBac().getNomBac());
+            }
+            return new SimpleStringProperty("-");
+        });
+
+        // 3. AFFICHAGE DES DEUX GROUPES DANS LA MÊME COLONNE
+        colGroupe.setCellValueFactory(cellData -> {
+            Etudiant etu = cellData.getValue();
+            if (etu == null || etu.getGroup() == null) return new SimpleStringProperty("-");
+
+            StringBuilder sb = new StringBuilder();
+            if (etu.getGroup().issetGroupTD()) {
+                sb.append(etu.getGroup().getGroupTD().getNomGroupTD());
+            }
+            if (etu.getGroup().issetGroupTD() && etu.getGroup().issetGroupTP()) {
+                sb.append(" / ");
+            }
+            if (etu.getGroup().issetGroupTP()) {
+                sb.append(etu.getGroup().getGroupTP().getNomGroupTP());
+            }
+
+            return new SimpleStringProperty(sb.toString().isEmpty() ? "-" : sb.toString());
+        });
+
+        chargerDonnees();
+        groupeCombo.setOnAction(e -> appliquerFiltre());
+        appliquerFiltre();
+        
+        if (navBarController != null) navBarController.updateNav(2);
+    }
+
+    private void chargerDonnees() {
+        tousLesEtudiants.clear();
+        // Sécurité sur la liste statique
+        if (Etudiant.ListEtu != null) {
+            for (int i = 0; i < Etudiant.ListEtu.length(); i++) {
+                Etudiant e = Etudiant.ListEtu.get(i);
+                if (e != null) { // On n'ajoute que les objets non nuls
+                    tousLesEtudiants.add(e);
+                }
+            }
+        }
+    }
+
+    private void appliquerFiltre() {
+        String selection = groupeCombo.getValue();
+        if (selection == null) selection = "Tous";
+        
+        ObservableList<Etudiant> filtres = FXCollections.observableArrayList();
+
+        for (Etudiant e : tousLesEtudiants) {
+            if (e == null) continue; // SÉCURITÉ : Ignore les éléments nuls (Répare ton crash)
+
+            if ("Tous".equals(selection)) {
+                filtres.add(e);
+            } else if (e.getGroup() != null) {
+                // On vérifie si le nom du groupe de l'étudiant correspond à la sélection de la combo
+                boolean matchTD = e.getGroup().issetGroupTD() && e.getGroup().getGroupTD().getNomGroupTD().equals(selection);
+                boolean matchTP = e.getGroup().issetGroupTP() && e.getGroup().getGroupTP().getNomGroupTP().equals(selection);
+                
+                if (matchTD || matchTP) {
+                    filtres.add(e);
+                }
+            }
+        }
+        tableEtudiants.setItems(filtres);
+        lblCompteur.setText("Nombre d'étudiants : " + filtres.size());
+    }
+}

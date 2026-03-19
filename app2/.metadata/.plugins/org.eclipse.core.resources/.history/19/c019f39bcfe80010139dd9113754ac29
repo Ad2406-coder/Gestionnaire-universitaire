@@ -1,0 +1,72 @@
+package controleurs;
+
+import Appli.main;
+import Base.Etudiant;
+import Base.Sondage;
+import javafx.fxml.FXML;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.scene.control.Hyperlink;
+
+public class infoEtudiantController {
+
+    @FXML private Label numEtuLabel;
+    @FXML private Label nomEtuLabel;
+    @FXML private Label prenomEtuLabel;
+    @FXML private Label genreEtuLabel;
+    @FXML private Label mailProEtuLabel;
+    @FXML private Label mailPersoEtuLabel;
+    @FXML private Label addrEtuLabel;
+    @FXML private Label promoLabel; // Nouveau : Afficher la promo
+    
+    @FXML private VBox containerSondages; // Nouveau : Pour lister les sondages
+    @FXML private NavBarController navBarController;
+
+    @FXML
+    public void initialize() {
+        // 1. Récupération de l'utilisateur complet (déjà chargé par le Login)
+        Etudiant cUser = (Etudiant) main.getCurrentUser();
+        
+        // 2. Remplissage des labels identité
+        numEtuLabel.setText(String.valueOf(cUser.getnum()));
+        nomEtuLabel.setText(cUser.getNom());
+        prenomEtuLabel.setText(cUser.getPrenom());
+        genreEtuLabel.setText(cUser.getGenre());
+        
+        // 3. Remplissage des labels contact
+        mailProEtuLabel.setText(cUser.getmailpro());
+        mailPersoEtuLabel.setText(cUser.getmailperso() != null ? cUser.getmailperso() : "Non renseigné");
+        addrEtuLabel.setText(cUser.getaddr() != null ? cUser.getaddr() : "Non renseignée");
+        
+        // 4. Affichage de la Promotion (Provient du JOIN p de ta vue)
+        if (cUser.getPromotion() != null) {
+            promoLabel.setText(cUser.getPromotion().getNomPromo());
+        }
+
+        // 5. Affichage dynamique des Sondages (Provient des JOIN s de ta vue)
+        updateSondagesList();
+
+        if (navBarController != null) {
+            navBarController.updateNav(0);
+        }
+    }
+
+    private void updateSondagesList() {
+        containerSondages.getChildren().clear();
+        
+        // On récupère la liste statique remplie par le TypeAdapter GSON
+        if (Sondage.Sondages.isEmpty()) {
+            containerSondages.getChildren().add(new Label("Aucun sondage pour votre promotion."));
+        } else {
+            for (Sondage s : Sondage.Sondages) {
+                Hyperlink link = new Hyperlink("📋 " + s.getNomSondage());
+                link.setStyle("-fx-font-size: 14px;");
+                link.setOnAction(e -> {
+                    System.out.println("Ouverture du sondage : " + s.getNomSondage());
+                    // Ici, tu pourrais appeler main.getMainController().chargerPage("RepondreSondage.fxml");
+                });
+                containerSondages.getChildren().add(link);
+            }
+        }
+    }
+}

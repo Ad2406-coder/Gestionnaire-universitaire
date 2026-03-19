@@ -1,0 +1,96 @@
+package controleurs;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+
+import java.util.ArrayList;
+import java.util.stream.Collectors;
+
+import Appli.main;
+import Base.Etudiant;
+import Base.Note;
+
+public class NotesEtudiantController {
+
+    @FXML private TableView<Note> tableNotes;
+    @FXML private TableColumn<Note, String> colSemestre;
+    @FXML private TableColumn<Note, String> colMatiere;
+    @FXML private TableColumn<Note, Float> colNote;
+    @FXML private ComboBox<String> semestreCombo;
+    @FXML private Label lblMoyenne;
+    @FXML private NavBarController navBarController;
+    Etudiant cUser = (Etudiant)main.getCurrentUser();
+
+    private ObservableList<Note> toutesLesNotes = FXCollections.observableArrayList();
+
+    @FXML
+    public void initialize() {
+        
+        colSemestre.setCellValueFactory(new PropertyValueFactory<>("semestreNom")); 
+        colMatiere.setCellValueFactory(new PropertyValueFactory<>("matiereNom"));
+        colNote.setCellValueFactory(new PropertyValueFactory<>("valeur"));
+        
+        chargerDonnees();
+        // 2. Remplir le filtre
+        ArrayList<String> nomSemestre = new ArrayList<String>();
+        nomSemestre.add("Tous");
+        for(int i = 0 ;i <toutesLesNotes.size();i++) {
+        	if(nomSemestre.contains(toutesLesNotes.get(i).getsemestre().toString())) {
+        		
+        	}else {
+        		nomSemestre.add(toutesLesNotes.get(i).getsemestre().toString());
+        	}
+        	
+        }
+        
+        semestreCombo.getItems().addAll("Tous", "S1", "S2");
+        semestreCombo.setValue("Tous");
+
+        // 3. Charger tes données (Exemple)
+        
+
+        // 4. Action du filtre
+        semestreCombo.setOnAction(e -> appliquerFiltre());
+        
+        appliquerFiltre();
+        navBarController.updateNav(1);
+    }
+
+    private void chargerDonnees() {
+    	ArrayList<Note> note = Note.GetNotes(cUser);
+    	for(int i = 0 ;i < note.size();i++) {
+    		toutesLesNotes.add(note.get(i));
+    	}
+    }
+
+    private void appliquerFiltre() {
+        String selection = semestreCombo.getValue();
+        
+        ObservableList<Note> notesFiltrees;
+        if (selection.equals("Tous")) {
+            notesFiltrees = toutesLesNotes;
+        } else {
+            notesFiltrees = FXCollections.observableArrayList(
+                toutesLesNotes.stream()
+                    .filter(n -> n.getsemestre().getNomSemestre().equals(selection))
+                    .collect(Collectors.toList())
+            );
+        }
+
+        tableNotes.setItems(notesFiltrees);
+        calculerMoyenne(notesFiltrees);
+    }
+
+    private void calculerMoyenne(ObservableList<Note> notes) {
+        if (notes.isEmpty()) {
+            lblMoyenne.setText("-- / 20");
+            return;
+        }
+        float somme = 0;
+        for (Note n : notes) somme += n.getvaleur();
+        lblMoyenne.setText(String.format("%.2f / 20", somme / notes.size()));
+    }
+}

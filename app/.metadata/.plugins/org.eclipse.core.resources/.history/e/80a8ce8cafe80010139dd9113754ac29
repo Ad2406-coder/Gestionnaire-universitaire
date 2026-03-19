@@ -1,0 +1,232 @@
+package controleurs;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+
+import Appli.main;
+import Base.Bac;
+import Base.Enseignant;
+import Base.Etudiant;
+import Base.Matiere;
+import Base.Parcour;
+import Base.Promotion;
+import Base.Question;
+import Base.Repond;
+import Base.ReponsePossibilite;
+import Base.Semestre;
+import Base.Sondage;
+import Base.User;
+import Base.mainAlgo;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonParseException;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+//Imports pour GSON (essentiels pour le TypeAdapter)
+import com.google.gson.JsonElement;
+
+import com.google.gson.JsonDeserializationContext;
+
+//Import pour le type Java (utilisé dans la signature de la méthode)
+import java.lang.reflect.Type;
+
+
+
+import API.APIClient;
+
+public class LoginController {
+    @FXML private TextField loginField;
+    @FXML private PasswordField passwordField;
+    @FXML private Label errorLabel;
+    private ArrayList<Bac> ListBac = new ArrayList<Bac>();
+    private ArrayList<Promotion> ListPromo = new ArrayList<Promotion>();
+    private APIClient apiClient = new APIClient();
+    private Gson gson = new GsonBuilder()
+    	    .registerTypeAdapter(LocalDate.class, new JsonDeserializer<LocalDate>() {
+    	        @Override
+    	        public LocalDate deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
+    	            // Adaptez le format "yyyy-MM-dd" selon ce que renvoie votre base de données via PHP
+    	            return LocalDate.parse(json.getAsString(), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+    	        }
+    	    })
+    	    .registerTypeAdapter(Bac.class, new JsonDeserializer<Bac>() {
+    	        @Override
+    	        public Bac deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) 
+    	                throws JsonParseException {
+    	            int id = json.getAsInt(); // On récupère le chiffre 1
+    	            
+    	            // On retourne l'objet Bac correspondant à cet ID
+    	            // Note : Vous devez avoir une méthode dans votre classe Bac qui fait cette recherche
+    	            return ListBac.get(id); 
+    	        }
+    	    })
+    	    .registerTypeAdapter(Promotion.class, new JsonDeserializer<Promotion>() {
+    	        @Override
+    	        public Promotion deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) 
+    	                throws JsonParseException {
+    	            int id = json.getAsInt();
+    	            APIClient apiClient = new APIClient();
+    	            ListPromo = apiClient.getObjectsJSON("Promotion", 0);
+    	            // On retourne l'objet Bac correspondant à cet ID
+    	            // Note : Vous devez avoir une méthode dans votre classe Bac qui fait cette recherche
+    	            return ListPromo.get(id); 
+    	        }
+    	    })
+    	    .create();
+    
+
+    @FXML
+    private void handleLogin() {
+        String user = loginField.getText();
+        String pass = passwordField.getText();
+
+        ListBac = apiClient.chargerTousLesBacs();
+
+        try {
+            // 1. Appel à l'API REST
+            String jsonResponse = apiClient.authentifier(user, pass);
+            System.out.println("DEBUG API Réponse : " + jsonResponse);
+            
+
+            if (jsonResponse != null && jsonResponse.trim().startsWith("<!DOCTYPE")) {
+                errorLabel.setText("Erreur Serveur : Identifiants incorrects (401)");
+                System.out.println("Le serveur a renvoyé du HTML au lieu de JSON. Vérifiez vos identifiants.");
+                return; 
+            }
+
+            User loggedUser = determinerTypeUtilisateur(jsonResponse);
+            main.setCurrentUser(loggedUser);
+
+            System.out.println("Connexion réussie via API : " + loggedUser.getNom());
+            
+            MainController mainCtrl = Appli.main.getMainController();
+            mainCtrl.setRole(loggedUser.getRole());
+            mainCtrl.setLogoutButtonVisible(true);
+
+            // 4. Redirection selon le rôle
+            switch (loggedUser.getRole()) {
+                case "etudiant":
+                    mainCtrl.chargerPage("VueEnsembleEtudiant.fxml");
+                    break;
+                case "Enseignant":
+                    mainCtrl.chargerPage("VueEnsembleEnseignant.fxml");
+                    break;
+                case "RESPONSABLE SEMESTRE":
+                    mainCtrl.chargerPage("VueEnsembleResponsable.fxml");
+                    break;
+                default:
+                    errorLabel.setText("Rôle inconnu");
+            }
+
+        } catch (Exception e) {
+            errorLabel.setText("Erreur de connexion au serveur");
+            e.printStackTrace();
+        }
+    }
+
+    private User determinerTypeUtilisateur(String json) {
+        
+    	User utilisateurCree;
+
+        if (json.contains("Numetu")) { // Vérifie bien la casse "Numetu" comme dans ton JSON PHP
+            utilisateurCree = gson.fromJson(json, Etudiant.class);
+        } else {
+            utilisateurCree = gson.fromJson(json, Enseignant.class);
+        }
+
+        if (utilisateurCree != null) {
+            System.out.println("====== INSPECTION OBJET CREE ======");
+            System.out.println("Objet Java : " + utilisateurCree.getNomComplet());
+            
+            // N'utilisez pas un nouveau GsonBuilder() ici sinon il n'aura pas le TypeAdapter !
+            // Utilisez l'instance 'gson' déjà configurée dans votre classe
+            try {
+                String beauJson = gson.toJson(utilisateurCree);
+                System.out.println("Données chargées : " + beauJson);
+            } catch (Exception e) {
+                System.out.println("Impossible d'afficher le JSON détaillé, mais l'objet est bien créé.");
+            }
+            System.out.println("===================================");
+        }
+
+        return utilisateurCree;
+    }
+   private void  FillBac(String json) {
+	// On transforme le JSON [{}, {}, ...] en un tableau Bac[]
+	    Bac[] tabBacs = gson.fromJson(json, Bac[].class);
+	    
+	    if (tabBacs != null) {
+	        for (Bac b : tabBacs) {
+	            this.ListBac.add(b);
+	        }
+	    }
+    }
+    
+    
+
+	public static User gene() {
+		Bac general = new Bac(0, "general") ;
+		Bac techno = new Bac(1, "technologique") ;
+		Bac pro = new Bac(2, "pro") ;
+
+		Semestre s1 = new Semestre(0,"s1");
+		Promotion Promotion2025 = new Promotion(0, s1, 2025);
+		Promotion Promotion2024 = new Promotion(1, s1, 2024);
+
+		Parcour A = new Parcour(1, "dev");
+		Parcour B = new Parcour(2, "reseau");
+		Parcour C = new Parcour(3, "DB");
+
+		Matiere maths = new Matiere(0 , "maths");
+		Matiere anglais = new Matiere(1 , "anglais");
+		Matiere physique = new Matiere(2 , "physique");
+		Matiere Francais = new Matiere(3 , "Francais");
+		Matiere DevelopementWeb = new Matiere(5 , "Developement web");
+		Matiere Cplus = new Matiere(6 , "C");
+		Matiere Csharp = new Matiere(7 , "C#");
+		Matiere Analyse = new Matiere(8 , "Analyse");
+		Matiere coo = new Matiere(9 , "conception orienter objet");
+		mainAlgo.CreationGroup(s1, general, techno, pro, Promotion2025, A, B, C, 20, 15, 60);
+		mainAlgo.CreationGroup(s1, general, techno, pro, Promotion2024, A, B, C, 20, 15, 60);
+		//mainAlgo.glouton1(Etudiant.ListEtu, 0);
+		//mainAlgo.glouton2(Etudiant.ListEtu, 1);
+		Enseignant Prof = new Enseignant(
+			    1,                        
+			    "Dupont",                 
+			    "Jean",                   
+			    "Homme",                  
+			    "jean.dupont@univ.fr",    
+			    "j.dupont@gmail.com",    
+			    "12 rue de la Paix, Paris", "RESPONSABLE SEMESTRE" 
+			);
+		//Etudiant test = new Etudiant(500, "paul", "pierre", "Homme",
+         //      "mail", "mail", "rue",
+          //     general, Promotion2025, A);
+		
+		Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.MONTH, -1);
+        Date debut = cal.getTime();
+        cal.add(Calendar.MONTH, 2);
+        Date fin = cal.getTime();
+        Sondage sondage1 = new Sondage(1, "Voeux Spécialités", true, Promotion2025, debut, fin);
+        Question q1 = new Question(1, "Quelle option choisissez-vous ?");
+        ReponsePossibilite rA = new ReponsePossibilite(1, "Développement Mobile");
+        ReponsePossibilite rB = new ReponsePossibilite(2, "Cybersécurité");
+        q1.addReponsePossibilite(rA);
+        q1.addReponsePossibilite(rB);
+        sondage1.addQuestion(q1);
+       // Repond.ListRepond.add(new Repond(test, sondage1, q1, "Oui"));
+        
+		
+		return Prof;
+		
+	}
+    
+    
+    
+}

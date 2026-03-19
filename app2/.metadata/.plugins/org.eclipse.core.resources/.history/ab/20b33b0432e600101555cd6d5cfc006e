@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox spacing="0" xmlns:fx="http://javafx.com/fxml/1" 
+      fx:controller="controleurs.GroupesController" 
+      style="-fx-background-color: #fcfcfc;">
+    
+    <fx:include fx:id="navBar" source="NavBar.fxml" />
+
+    <VBox spacing="15" style="-fx-padding: 30;">
+        <Label text="Mes Groupes" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #0c0d16;" />
+        
+        <HBox spacing="15" alignment="CENTER_LEFT">
+            <Label text="Afficher :" style="-fx-font-weight: bold;"/>
+            <ComboBox fx:id="groupeCombo" prefWidth="150" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="lblCompteur" text="Nombre d'étudiants : 0" style="-fx-text-fill: #666666;" />
+        </HBox>
+
+        <TableView fx:id="tableEtudiants" VBox.vgrow="ALWAYS" 
+                   style="-fx-background-radius: 8; -fx-border-color: #dddddd; -fx-border-radius: 8;">
+            <columns>
+                <TableColumn fx:id="colNom" text="Nom" prefWidth="150" />
+                <TableColumn fx:id="colPrenom" text="Prénom" prefWidth="150" />
+                <TableColumn fx:id="colGroupe" text="Nom du Groupe" prefWidth="200" />
+            </columns>
+            <placeholder>
+                <Label text="Aucun étudiant trouvé pour ce groupe." />
+            </placeholder>
+        </TableView>
+    </VBox>
+</VBox>

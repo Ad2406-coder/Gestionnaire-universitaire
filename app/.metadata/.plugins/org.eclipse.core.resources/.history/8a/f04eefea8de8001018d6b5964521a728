@@ -1,0 +1,100 @@
+package controleurs;
+
+import Base.*;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import java.util.ArrayList;
+import java.util.stream.Collectors;
+
+public class GestionEnseignantController {
+
+    @FXML private ComboBox<Promotion> comboPromo;
+    @FXML private ComboBox<IGroup> comboGroupe;
+    @FXML private TableView<Enseignant> tableEnseignants;
+    @FXML private TableColumn<Enseignant, String> colNom, colPrenom, colGenre, colMatiere, colRole;
+    @FXML private NavBarController navBarController;
+
+    private ObservableList<Enseignant> masterData = FXCollections.observableArrayList();
+
+    @FXML
+    public void initialize() {
+        // Initialisation des colonnes
+        colNom.setCellValueFactory(new PropertyValueFactory<>("nom"));
+        colPrenom.setCellValueFactory(new PropertyValueFactory<>("prenom"));
+        colGenre.setCellValueFactory(new PropertyValueFactory<>("genre"));
+        colRole.setCellValueFactory(new PropertyValueFactory<>("role"));
+        
+        // Colonne Matière personnalisée (dépend du groupe choisi)
+        colMatiere.setCellFactory(column -> new TableCell<Enseignant, String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || getTableRow() == null || getTableRow().getItem() == null) {
+                    setText(null);
+                } else {
+                    Enseignant ens = getTableRow().getItem();
+                    IGroup groupeSelectionne = comboGroupe.getValue();
+                    
+                    // Si un groupe est choisi, on affiche la matière liée à ce groupe
+                    // Sinon, on affiche toutes les matières de l'enseignant
+                    if (groupeSelectionne != null) {
+                        setText(ens.getMatierePourGroupe(groupeSelectionne));
+                    } else {
+                        setText(ens.getToutesLesMatieres().stream().collect(Collectors.joining(", ")));
+                    }
+                }
+            }
+        });
+
+        // Charger les données
+        comboPromo.setItems(FXCollections.observableArrayList(Promotion.ListPromo));
+        // Ici, charger tous les enseignants depuis ta BDD ou liste statique
+        // masterData.addAll(DAOEnseignant.findAll()); 
+        tableEnseignants.setItems(masterData);
+        
+        navBarController.updateNav(5); // Index arbitraire pour le menu
+    }
+
+    @FXML
+    private void handlePromoSelection() {
+        Promotion selected = comboPromo.getValue();
+        if (selected == null) return;
+
+        // Mettre à jour les groupes disponibles pour cette promo
+        ArrayList<IGroup> groupes = new ArrayList<>();
+        // Logique pour récupérer les groupes de la promo (TD et TP)
+        // ex: groupes.addAll(selected.getGroupesTD()); ...
+        
+        comboGroupe.setItems(FXCollections.observableArrayList(groupes));
+        filtrerDonnees();
+    }
+
+    @FXML
+    private void handleGroupeSelection() {
+        filtrerDonnees();
+    }
+
+    private void filtrerDonnees() {
+        Promotion promo = comboPromo.getValue();
+        IGroup groupe = comboGroupe.getValue();
+
+        ObservableList<Enseignant> filtered = masterData.stream()
+            .filter(e -> promo == null || e.enseigneDansPromo(promo))
+            .filter(e -> groupe == null || e.enseigneDansGroupe(groupe))
+            .collect(Collectors.toCollection(FXCollections::observableArrayList));
+
+        tableEnseignants.setItems(filtered);
+        tableEnseignants.refresh(); // Force le rafraîchissement pour la colonne matière
+    }
+
+    @FXML
+    private void resetFiltres() {
+        comboPromo.getSelectionModel().clearSelection();
+        comboGroupe.getSelectionModel().clearSelection();
+        comboGroupe.setItems(FXCollections.emptyObservableList());
+        tableEnseignants.setItems(masterData);
+    }
+}

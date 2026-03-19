@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<list key="installedFeatures">
+		<item value="org.eclipse.draw2d:3.26.0.202512020742"/>
+		<item value="org.eclipse.egit:7.1.0.202411261347-r"/>
+		<item value="org.eclipse.emf.common:2.37.0.v20251025-0946"/>
+		<item value="org.eclipse.emf.ecore:2.42.0.v20251025-0946"/>
+		<item value="org.eclipse.epp.mpc:1.11.0.v20240709-1650"/>
+		<item value="org.eclipse.fx.ide.css.feature:3.8.0.202204150904"/>
+		<item value="org.eclipse.help:2.3.2000.v20241120-1800"/>
+		<item value="org.eclipse.jgit.gpg.bc:7.1.0.202411261347-r"/>
+		<item value="org.eclipse.jgit.http.apache:7.1.0.202411261347-r"/>
+		<item value="org.eclipse.jgit.ssh.apache:7.1.0.202411261347-r"/>
+		<item value="org.eclipse.jgit:7.1.0.202411261347-r"/>
+		<item value="org.eclipse.m2e.feature:2.7.0.20241126-1642"/>
+		<item value="org.eclipse.m2e.logback.feature:2.7.0.20241001-1350"/>
+		<item value="org.eclipse.mylyn.builds.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.commons.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.commons.identity.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.commons.notifications.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.commons.repositories.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.context.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.egit.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.git.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.github.feature:6.6.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.ide.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.jdt.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.jenkins.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.monitor.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.reviews.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.tasks.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.team.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.versions.feature:4.5.0.v20241002-1142"/>
+		<item value="org.eclipse.mylyn.wikitext.feature:4.5.0.v20241022-1702"/>
+		<item value="org.eclipse.oomph.p2:1.32.0.v20250117-1125"/>
+		<item value="org.eclipse.oomph.setup.core:1.33.0.v20250121-0733"/>
+		<item value="org.eclipse.oomph.setup:1.35.0.v20250121-0733"/>
+		<item value="org.eclipse.rcp:4.34.0.v20241120-1800"/>
+		<item value="org.eclipse.tm.terminal.connector.ssh.feature:11.6.1.202406241230"/>
+		<item value="org.eclipse.tm.terminal.control.feature:11.6.1.202407022003"/>
+		<item value="org.eclipse.tm.terminal.feature:11.6.1.202406241230"/>
+		<item value="org.eclipse.tm.terminal.view.feature:11.6.1.202406241230"/>
+		<item value="org.eclipse.userstorage:1.2.0.v20210517-0327"/>
+		<item value="org.eclipse.wst.xml_ui.feature:3.40.0.v202510300114"/>
+		<item value="org.eclipse.xtend.lib:2.41.0.v20251124-0739"/>
+		<item value="org.eclipse.xtend.sdk:2.41.0.v20251124-0739"/>
+		<item value="org.eclipse.xtext.sdk:2.41.0.v20251124-0739"/>
+		<item value="org.eclipse.xtext.ui:2.41.0.v20251124-0739"/>
+		<item value="org.eclipse.xtext.xbase.lib:2.41.0.v20251124-0739"/>
+		<item value="org.eclipse.xtext.xbase:2.41.0.v20251124-0739"/>
+		<item value="org.eclipse.xtext.xtext.ui.graph:2.41.0.v20251124-0739"/>
+		<item value="org.eclipse.xtext.xtext.ui:2.41.0.v20251124-0739"/>
+		<item value="org.eclipse.zest:3.26.0.202512020742"/>
+	</list>
+	<section name="org.eclipse.text.quicksearch.internal.ui.QuickSearchDialog.DIALOG_SETTINGS">
+		<item key="LAST_QUERY" value="Attention : Pas de place trouvée"/>
+		<item key="PATH_FILTER" value=""/>
+		<item key="CASE_SENSITIVE" value="true"/>
+		<item key="KEEP_OPEN" value="false"/>
+		<list key="COLUMN_WIDTHS">
+			<item value="40"/>
+			<item value="400"/>
+			<item value="120"/>
+		</list>
+		<list key="SASH_WEIGHTS">
+			<item value="714"/>
+			<item value="285"/>
+		</list>
+		<section name="DialogBoundsSettings">
+			<item key="DIALOG_HEIGHT" value="500"/>
+			<item key="DIALOG_WIDTH" value="600"/>
+			<item key="DIALOG_X_ORIGIN" value="689"/>
+			<item key="DIALOG_Y_ORIGIN" value="192"/>
+			<item key="DIALOG_FONT_NAME" value="1|Segoe UI|9.0|0|WINDOWS|1|-12|0|0|0|400|0|0|0|1|0|0|0|0|Segoe UI"/>
+		</section>
+	</section>
+	<section name="CleanDialogSettings">
+		<item key="TOGGLE_SELECTED" value="true"/>
+		<item key="DIALOG_WIDTH" value="500"/>
+		<item key="DIALOG_HEIGHT" value="389"/>
+		<item key="DIALOG_FONT_NAME" value="1|Segoe UI|9.0|0|WINDOWS|1|-12|0|0|0|400|0|0|0|1|0|0|0|0|Segoe UI"/>
+	</section>
+</section>

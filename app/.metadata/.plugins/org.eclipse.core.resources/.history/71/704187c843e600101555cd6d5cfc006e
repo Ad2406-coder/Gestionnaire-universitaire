@@ -1,0 +1,20 @@
+package Base;
+
+public class Promotion {
+//////// Attributs 
+    private int numPromo;
+    private Semestre numSemestre;
+    private int numDate;
+
+//////// Constructeur avec paramètres 
+    public Promotion(int numPromo, Semestre numSemestre, int numDate) {
+        this.numPromo = numPromo;
+        this.numSemestre = numSemestre;
+        this.numDate = numDate;
+    }
+
+//////// Getter / Setter 
+
+//////// Fonction 
+
+}

@@ -1,0 +1,92 @@
+package controleurs;
+
+import Base.*;
+import javafx.collections.FXCollections;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
+import java.util.ArrayList;
+
+public class SondageController {
+
+    @FXML private ListView<Sondage> listSondagesEnCours;
+    @FXML private ListView<Sondage> listSondagesFinis;
+
+    @FXML
+    public void initialize() {
+        refreshLists();
+        
+        // Formatter l'affichage des sondages dans les listes
+        var cellFactory = new javafx.util.Callback<ListView<Sondage>, ListCell<Sondage>>() {
+            @Override
+            public ListCell<Sondage> call(ListView<Sondage> param) {
+                return new ListCell<>() {
+                    @Override
+                    protected void updateItem(Sondage item, boolean empty) {
+                        super.updateItem(item, empty);
+                        if (empty || item == null) setText(null);
+                        else setText(item.getNomSondage() + " (" + item.getPromo().getNomPromo() + ")");
+                    }
+                };
+            }
+        };
+        listSondagesEnCours.setCellFactory(cellFactory);
+        listSondagesFinis.setCellFactory(cellFactory);
+    }
+
+    private void refreshLists() {
+        ArrayList<Sondage> enCours = new ArrayList<>();
+        ArrayList<Sondage> finis = new ArrayList<>();
+
+        for (Sondage s : Sondage.Sondages) { // Utilisation de la liste statique
+            if (s.isEnCours()) { // Vérification de la date
+                enCours.add(s);
+            } else {
+                finis.add(s);
+            }
+        }
+        listSondagesEnCours.setItems(FXCollections.observableArrayList(enCours));
+        listSondagesFinis.setItems(FXCollections.observableArrayList(finis));
+    }
+
+    @FXML
+    private void repondreSondage() {
+        Sondage selection = listSondagesEnCours.getSelectionModel().getSelectedItem();
+        if (selection == null) return;
+        
+        // Ici, tu pourrais ouvrir un nouveau Dialog pour poser les questions du sondage
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Sondage");
+        alert.setHeaderText("Répondre à : " + selection.getNomSondage());
+        alert.setContentText("Interface de réponse à implémenter selon vos questions.");
+        alert.showAndWait();
+    }
+
+    @FXML
+    private void voirResultats() {
+        Sondage selection = listSondagesFinis.getSelectionModel().getSelectedItem();
+        if (selection == null) return;
+
+        // Création d'une boîte de dialogue pour voir qui a répondu quoi
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle("Résultats : " + selection.getNomSondage());
+        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+
+        VBox content = new VBox(10);
+        content.setPrefSize(400, 400);
+
+        for (Repond r : Repond.ListRepond) { // On parcourt les réponses
+            if (r.getSondage().equals(selection)) {
+                Label lbl = new Label(r.getEtudiant().getNomComplet() + " a répondu au sondage.");
+                content.getChildren().add(lbl);
+            }
+        }
+
+        if (content.getChildren().isEmpty()) {
+            content.getChildren().add(new Label("Aucune réponse enregistrée pour ce sondage."));
+        }
+
+        dialog.getDialogPane().setContent(new ScrollPane(content));
+        dialog.showAndWait();
+    }
+}

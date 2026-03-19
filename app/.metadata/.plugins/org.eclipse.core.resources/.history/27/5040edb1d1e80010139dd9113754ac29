@@ -1,0 +1,105 @@
+package API;
+
+import com.google.gson.*;
+import Base.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.lang.reflect.Type;
+import java.util.ArrayList;
+
+public class GsonManager {
+    private static ArrayList<Bac> ListBac = new ArrayList<>();
+    private static ArrayList<Promotion> ListPromo = new ArrayList<>();
+    private static ArrayList<Semestre> ListSemestre = new ArrayList<>();
+    public static ArrayList<Sondage> listSondages = new ArrayList<>();
+    public static ArrayList<Question> listQuestions = new ArrayList<>();
+    public static ArrayList<Repond> listReponses = new ArrayList<>();
+    public static ArrayList<Promotion> listPromos = new ArrayList<>();
+    
+    public static void clearAllData() {
+
+        // Ajoute ici d'autres listes si tu en as (Bac, Enseignant, etc.)
+    }
+
+     
+    public static Gson createSondagePageGson() {
+        return new GsonBuilder()
+            .registerTypeAdapter(Etudiant.class, (JsonDeserializer<Etudiant>) (json, type, ctx) -> {
+                JsonArray rows = json.getAsJsonArray();
+                if (rows.size() == 0) return null;
+
+                // 1. On crée l'Étudiant et sa Promo à partir de la 1ère ligne
+                JsonObject first = rows.get(0).getAsJsonObject();
+                
+                Promotion promo = new Promotion(
+                    first.get("NumPromo").getAsInt(), 
+                    null, 
+                    0    
+                );
+
+                // 2. Création de l'étudiant via ton constructeur
+                Etudiant etu = new Etudiant(
+                    first.get("Numetu").getAsInt(),
+                    first.get("Nometu").getAsString(),
+                    first.get("Prenometu").getAsString(),
+                    first.get("GenreEtu").getAsString(),
+                    first.get("MailProEtu").getAsString(),
+                    first.has("MailPersoEtu") ? first.get("MailPersoEtu").getAsString() : null,
+                    first.has("AddrEtu") ? first.get("AddrEtu").getAsString() : null,
+                    null, // Bac
+                    promo
+                );
+
+                // 3. Parcours des lignes pour reconstruire la hiérarchie
+                for (JsonElement rowElement : rows) {
+                    JsonObject row = rowElement.getAsJsonObject();
+                    
+                    // On crée/récupère le Sondage
+                    Sondage s = new Sondage(
+                        row.get("Numsondage").getAsInt(),
+                        row.get("nomsondage").getAsString(),
+                        row.get("typesondage").getAsBoolean(),
+                        promo,
+                        null, null // Dates
+                    );
+
+                    // On crée la Question
+                    Question q = new Question(
+                        row.get("Numquestion").getAsInt(),
+                        row.get("TextQuestion").getAsString()
+                    );
+                    
+                    s.addQuestion(q); // On lie la question au sondage
+
+                    // GESTION DU LEFT JOIN (La réponse peut être vide)
+                    // On ne crée l'objet Repond que si une réponse existe dans la vue
+                    if (row.has("reponse") && !row.get("reponse").isJsonNull()) {
+                        String texteValeur = row.get("reponse").getAsString();
+                        new Repond(etu, s, q, texteValeur);
+                    } else {
+
+                    }
+                }
+
+                return etu;
+            })
+            .create();
+    }
+    
+    public static Gson GsonLogin() {
+        return new GsonBuilder()
+            .registerTypeAdapter(Etudiant.class, (JsonDeserializer<Etudiant>) (json, type, ctx) -> {
+                // Ici, on reçoit un JsonObject, pas un JsonArray
+                JsonObject obj = json.getAsJsonObject();
+
+                // Création simple pour la session
+                return new Etudiant(
+                    obj.get("Numetu").getAsInt(),
+                    obj.get("Nometu").getAsString(),
+                    obj.get("Prenometu").getAsString()
+                );
+            })
+            .create();
+    }
+    
+}

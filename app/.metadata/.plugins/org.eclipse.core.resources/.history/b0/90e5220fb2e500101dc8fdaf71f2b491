@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import java.net.URL?>
+
+<VBox spacing="0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" 
+      fx:controller="controleurs.NotesEtudiantController" style="-fx-background-color: #fcfcfc;">
+    
+    <fx:include source="NavBar.fxml"/>
+
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent; -fx-background: #fcfcfc; -fx-border-color: transparent;">
+        <stylesheets>
+            <URL value="@style_scrollbar.css" />
+        </stylesheets>
+        
+        <content>
+            <VBox spacing="20" style="-fx-padding: 30;">
+                
+                <HBox alignment="CENTER_LEFT" spacing="20">
+                    <Label text="Mes Notes" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #0c0d16;" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <ComboBox fx:id="semestreFilter" promptText="Filtrer par Semestre" style="-fx-background-radius: 20;" />
+                </HBox>
+
+                <VBox fx:id="notesContainer" spacing="15">
+                    </VBox>
+
+            </VBox>
+        </content>
+    </ScrollPane>
+</VBox>

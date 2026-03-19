@@ -1,0 +1,127 @@
+package controleurs;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import java.util.ArrayList;
+import Appli.main;
+import Base.*;
+
+public class EnsembleEnseignantController {
+
+    @FXML private Label lblTotalEtudiants, lblTotalGroupes, lblTotalPromos, lblMoyenneGroupe, lblMoyenneGlobale;
+    @FXML private TableView<Etudiant> tableEtudiants;
+    @FXML private TableColumn<Etudiant, String> colNom, colPrenom, colMail, colGroupe, colMoyenne;
+    @FXML private ComboBox<String> comboPromo, comboGroupe;
+
+    // Liste principale des étudiants du prof
+    private ArrayList<Etudiant> mesEtudiants = new ArrayList<>();
+
+    @FXML
+    public void initialize() {
+        configurerTableau();
+        chargerDonnees();
+        
+        // Actions des filtres
+        comboPromo.setOnAction(e -> filtrer());
+        comboGroupe.setOnAction(e -> filtrer());
+    }
+
+    private void configurerTableau() {
+        colNom.setCellValueFactory(new PropertyValueFactory<>("nomEtu"));
+        colPrenom.setCellValueFactory(new PropertyValueFactory<>("prenomEtu"));
+        colMail.setCellValueFactory(new PropertyValueFactory<>("mailProEtu"));
+        
+        colGroupe.setCellValueFactory(cellData -> {
+            Etudiant e = cellData.getValue();
+            if (e == null || e.getGroup() == null) return new SimpleStringProperty("-");
+            Group g = e.getGroup();
+            String nom = g.issetGroupTD() ? g.getGroupTD().getNomGroupTD() : (g.issetGroupTP() ? g.getGroupTP().getNomGroupTP() : "-");
+            return new SimpleStringProperty(nom);
+        });
+
+        colMoyenne.setCellValueFactory(cellData -> {
+            double moy = cellData.getValue().getMoyenneGenerale();
+            return new SimpleStringProperty(String.format("%.2f", moy));
+        });
+    }
+
+    private void chargerDonnees() {
+        // 1. On récupère les étudiants (simulation depuis ta liste globale)
+        ArrayList<String> promos = new ArrayList<>();
+        ArrayList<String> groupes = new ArrayList<>();
+
+        for (int i = 0; i < Etudiant.ListEtu.length(); i++) {
+            Etudiant e = Etudiant.ListEtu.get(i);
+            if (e != null) {
+                mesEtudiants.add(e);
+                
+                // On récupère les noms pour les ComboBox sans doublons
+                String pNom = (e.getPromo() != null) ? e.getPromo().getNomPromo() : null;
+                if (pNom != null && !promos.contains(pNom)) promos.add(pNom);
+                
+                if (e.getGroup().issetGroupTD()) {
+                    String gNom = e.getGroup().getGroupTD().getNomGroupTD();
+                    if (!groupes.contains(gNom)) groupes.add(gNom);
+                }
+            }
+        }
+
+        tableEtudiants.setItems(FXCollections.observableArrayList(mesEtudiants));
+        comboPromo.setItems(FXCollections.observableArrayList(promos));
+        comboGroupe.setItems(FXCollections.observableArrayList(groupes));
+
+        calculerStats(mesEtudiants);
+    }
+
+    private void filtrer() {
+        String p = comboPromo.getValue();
+        String g = comboGroupe.getValue();
+        ArrayList<Etudiant> resultat = new ArrayList<>();
+
+        for (Etudiant e : mesEtudiants) {
+            boolean matchP = (p == null || (e.getPromo() != null && e.getPromo().getNomPromo().equals(p)));
+            boolean matchG = (g == null || 
+                             (e.getGroup().issetGroupTD() && e.getGroup().getGroupTD().getNomGroupTD().equals(g)) ||
+                             (e.getGroup().issetGroupTP() && e.getGroup().getGroupTP().getNomGroupTP().equals(g)));
+            
+            if (matchP && matchG) {
+                resultat.add(e);
+            }
+        }
+
+        tableEtudiants.setItems(FXCollections.observableArrayList(resultat));
+        calculerStats(resultat);
+    }
+
+    private void calculerStats(ArrayList<Etudiant> liste) {
+        if (liste.isEmpty()) {
+            lblMoyenneGroupe.setText("0.00");
+            return;
+        }
+
+        double sommeMoyennes = 0;
+        for (Etudiant e : liste) {
+            sommeMoyennes += e.getMoyenneGenerale();
+        }
+
+        double moy = sommeMoyennes / liste.size();
+        lblMoyenneGroupe.setText(String.format("%.2f", moy));
+        lblTotalEtudiants.setText(String.valueOf(liste.size()));
+        
+        // Pour la moyenne globale (tous les étudiants du prof, pas que le filtre)
+        double totalGlobal = 0;
+        for(Etudiant e : mesEtudiants) totalGlobal += e.getMoyenneGenerale();
+        lblMoyenneGlobale.setText(String.format("%.2f", totalGlobal / mesEtudiants.size()));
+    }
+
+    @FXML
+    private void reinitialiserFiltres() {
+        comboPromo.setValue(null);
+        comboGroupe.setValue(null);
+        filtrer();
+    }
+}

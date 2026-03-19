@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox spacing="10" xmlns:fx="http://javafx.com/fxml" fx:controller="controller.SondageController">
+    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+    
+    <Label text="Gestion des Sondages" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+
+    <SplitPane dividerPositions="0.5" VBox.vgrow="ALWAYS">
+        <VBox spacing="10" padding="10">
+            <Label text="Sondages en cours" style="-fx-font-weight: bold; -fx-text-fill: green;"/>
+            <ListView fx:id="listSondagesEnCours" VBox.vgrow="ALWAYS" />
+            <Button text="Répondre au sondage" onAction="#repondreSondage" maxWidth="Infinity"/>
+        </VBox>
+
+        <VBox spacing="10" padding="10">
+            <Label text="Archives (Sondages finis)" style="-fx-font-weight: bold; -fx-text-fill: red;"/>
+            <ListView fx:id="listSondagesFinis" VBox.vgrow="ALWAYS" />
+            <Button text="Voir les résultats" onAction="#voirResultats" maxWidth="Infinity"/>
+        </VBox>
+    </SplitPane>
+</VBox>

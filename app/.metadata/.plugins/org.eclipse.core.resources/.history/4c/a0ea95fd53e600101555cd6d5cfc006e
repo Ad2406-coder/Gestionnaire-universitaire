@@ -1,0 +1,147 @@
+package controleurs;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.ArrayList;
+
+import Base.*;
+
+public class EnsembleEnseignantController {
+
+    @FXML private Label lblTotalEtudiants, lblTotalGroupes, lblTotalPromos,lblMoyGroup;
+    @FXML private TableView<Etudiant> tableEtudiants;
+    @FXML private TableColumn<Etudiant, String> colNom, colPrenom, colMail, colGroupe, colMoyenne;
+    @FXML private ComboBox<String> comboPromo, comboGroupe;
+
+    // Liste pour stocker tous les étudiants gérés par ce prof
+    private ObservableList<Etudiant> masterData = FXCollections.observableArrayList();
+
+    @FXML
+    public void initialize() {
+        // 1. Liaison des colonnes du tableau
+        colNom.setCellValueFactory(new PropertyValueFactory<>("nomEtu"));
+        colPrenom.setCellValueFactory(new PropertyValueFactory<>("prenomEtu"));
+        colMail.setCellValueFactory(new PropertyValueFactory<>("mailProEtu"));
+        
+        // Colonne Groupe (Concaténation TD et TP)
+        colGroupe.setCellValueFactory(cellData -> {
+            Etudiant e = cellData.getValue();
+            if (e == null || e.getGroup() == null) return new SimpleStringProperty("-");
+            Group g = e.getGroup();
+            String td = g.issetGroupTD() ? g.getGroupTD().getNomGroupTD() : "";
+            String tp = g.issetGroupTP() ? g.getGroupTP().getNomGroupTP() : "";
+            
+            if (!td.isEmpty() && !tp.isEmpty()) return new SimpleStringProperty(td + " / " + tp);
+            return new SimpleStringProperty(td.isEmpty() ? tp : td);
+        });
+
+        // Colonne Moyenne (utilise ta méthode GetMoyenneGenerale)
+        colMoyenne.setCellValueFactory(cellData -> {
+            float moy = cellData.getValue().GetMoyenneGenerale();
+            return new SimpleStringProperty(String.format("%.2f", moy));
+        });
+
+        // 2. Chargement des données
+        chargerDonnees();
+
+        // 3. Écouteurs pour les filtres
+        comboPromo.setOnAction(e -> appliquerFiltre());
+        comboGroupe.setOnAction(e -> {
+            appliquerFiltre();
+            reloadMoy();
+        });
+    }
+
+    private void chargerDonnees() {
+        // On utilise des Set<String> pour récupérer les noms uniques pour les ComboBox
+        Set<String> nomsPromos = new HashSet<>();
+        Set<String> nomsGroupes = new HashSet<>();
+        ArrayList<Etudiant> listeTemporaire = new ArrayList<>();
+
+        // Parcours de la liste statique de ta classe Etudiant
+        for (int i = 0; i < Etudiant.ListEtu.length(); i++) {
+            Etudiant e = Etudiant.ListEtu.get(i);
+            if (e != null) {
+                listeTemporaire.add(e);
+
+                // Extraction des noms pour les filtres (Sécurité avec toString() pour éviter l'erreur Object)
+                if (e.getPromotion() != null) {
+                    nomsPromos.add(e.getPromotion().getNomPromo().toString());
+                }
+
+                if (e.getGroup() != null) {
+                    if (e.getGroup().issetGroupTD()) {
+                        nomsGroupes.add(e.getGroup().getGroupTD().getNomGroupTD().toString());
+                    }
+                    if (e.getGroup().issetGroupTP()) {
+                        nomsGroupes.add(e.getGroup().getGroupTP().getNomGroupTP().toString());
+                    }
+                }
+            }
+        }
+
+        masterData.setAll(listeTemporaire);
+        tableEtudiants.setItems(masterData);
+
+        // Remplissage des ComboBox
+        comboPromo.setItems(FXCollections.observableArrayList(nomsPromos).sorted());
+        comboGroupe.setItems(FXCollections.observableArrayList(nomsGroupes).sorted());
+
+        // Mise à jour des compteurs statistiques
+        lblTotalEtudiants.setText(String.valueOf(masterData.size()));
+        lblTotalGroupes.setText(String.valueOf(nomsGroupes.size()));
+        lblTotalPromos.setText(String.valueOf(nomsPromos.size()));
+        lblMoyGroup.setText(String.valueOf(nomsPromos.size()));
+        
+        
+    }
+    private void reloadMoy() {
+    	String groupeFiltre = comboGroupe.getValue();
+    	float moyen = 0 ;
+    	int cpt = 0 ;
+    	for(int i = 0;i < masterData.size();i++) {
+    		if(masterData.get(i).getPromotion().getNomPromo().equals(groupeFiltre)) {
+    			moyen += masterData.get(i).GetMoyenneGenerale();
+    			cpt++;
+    		}
+    	}
+    	
+    	
+    }
+    
+    private void appliquerFiltre() {
+        String promoFiltre = comboPromo.getValue();
+        String groupeFiltre = comboGroupe.getValue();
+
+        // On crée une liste filtrée à partir de masterData
+        ObservableList<Etudiant> filteredList = masterData.filtered(e -> {
+            // Filtre Promo
+            boolean matchesPromo = (promoFiltre == null || 
+                (e.getPromotion() != null && e.getPromotion().getNomPromo().toString().equals(promoFiltre)));
+
+            // Filtre Groupe (vérifie si l'étudiant est dans le TD ou le TP sélectionné)
+            boolean matchesGroupe = (groupeFiltre == null || 
+                (e.getGroup() != null && (
+                    (e.getGroup().issetGroupTD() && e.getGroup().getGroupTD().getNomGroupTD().toString().equals(groupeFiltre)) ||
+                    (e.getGroup().issetGroupTP() && e.getGroup().getGroupTP().getNomGroupTP().toString().equals(groupeFiltre))
+                )));
+
+            return matchesPromo && matchesGroupe;
+        });
+
+        tableEtudiants.setItems(filteredList);
+    }
+
+    @FXML
+    private void reinitialiserFiltres() {
+        comboPromo.setValue(null);
+        comboGroupe.setValue(null);
+        tableEtudiants.setItems(masterData);
+    }
+}

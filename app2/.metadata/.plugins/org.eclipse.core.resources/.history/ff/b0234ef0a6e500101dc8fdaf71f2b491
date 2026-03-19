@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Button?> <BorderPane fx:id="mainContainer" xmlns:fx="http://javafx.com/fxml/1" 
+            fx:controller="controleurs.MainController">
+    <top>
+        <HBox style="-fx-background-color: #0c0d16; -fx-padding: 30;" alignment="CENTER_LEFT">
+            <Label text="université PARIS-SACLAY" textFill="#a50044" />
+            <Region HBox.hgrow="ALWAYS" />
+            
+            <HBox spacing="15" alignment="CENTER">
+                <Label fx:id="userRoleLabel" text="Rôle : Enseignant" textFill="WHITE" />
+                <Button text="Déconnexion" 
+                        onAction="#handleLogout" 
+                        style="-fx-background-color: #a50044; -fx-text-fill: white; -fx-cursor: hand;" />
+           </HBox>
+        </HBox>
+    </top>
+
+    <center>
+        </center>
+
+    <bottom>
+        <HBox style="-fx-background-color: #0c0d16; -fx-padding: 10;">
+            <Label text="SAE S3 - Gestion des Groupes" textFill="WHITE" />
+        </HBox>
+    </bottom>
+</BorderPane>

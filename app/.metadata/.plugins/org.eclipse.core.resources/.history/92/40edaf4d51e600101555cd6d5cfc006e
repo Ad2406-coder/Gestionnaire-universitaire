@@ -1,0 +1,114 @@
+package controleurs;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.stream.Collectors;
+import Appli.main;
+import Base.*;
+
+public class EnsembleEnseignantController {
+
+    @FXML private Label lblTotalEtudiants, lblTotalGroupes, lblTotalPromos;
+    @FXML private TableView<Etudiant> tableEtudiants;
+    @FXML private TableColumn<Etudiant, String> colNom, colPrenom, colGenre, colMail, colGroupe;
+    
+    @FXML private ComboBox<String> comboPromo;
+    @FXML private ComboBox<String> comboGroupe;
+
+    private ObservableList<Etudiant> tousMesEtudiants = FXCollections.observableArrayList();
+    private Set<String> listePromos = new HashSet<>();
+    private Set<String> listeGroupes = new HashSet<>();
+
+    @FXML
+    public void initialize() {
+        Enseignant currentUser = (Enseignant) main.getCurrentUser();
+        if (currentUser == null) return;
+
+        // Configuration colonnes
+        colNom.setCellValueFactory(new PropertyValueFactory<>("nomEtu"));
+        colPrenom.setCellValueFactory(new PropertyValueFactory<>("prenomEtu"));
+        colGenre.setCellValueFactory(new PropertyValueFactory<>("genreEtu"));
+        colMail.setCellValueFactory(new PropertyValueFactory<>("mailProEtu"));
+        colGroupe.setCellValueFactory(cellData -> {
+            Etudiant etu = cellData.getValue();
+            if (etu == null || etu.getGroup() == null) return new SimpleStringProperty("-");
+            Group g = etu.getGroup();
+            String res = "";
+            if (g.issetGroupTD()) res += g.getGroupTD().getNomGroupTD();
+            if (g.issetGroupTP()) res += (res.isEmpty() ? "" : " / ") + g.getGroupTP().getNomGroupTP();
+            return new SimpleStringProperty(res);
+        });
+
+        // Charger les données initiales
+        chargerDonneesInitiales(currentUser);
+
+        // Configurer les ComboBox
+        comboPromo.getItems().addAll(listePromos);
+        comboGroupe.getItems().addAll(listeGroupes);
+
+        // Ajouter les événements de filtrage
+        comboPromo.setOnAction(e -> appliquerFiltres());
+        comboGroupe.setOnAction(e -> appliquerFiltres());
+    }
+
+    private void chargerDonneesInitiales(Enseignant prof) {
+        Set<Etudiant> etus = new HashSet<>();
+        
+        // Simulation de parcours de la liste globale selon les cours du prof
+        for (int i = 0; i < Etudiant.ListEtu.length(); i++) {
+            Etudiant e = Etudiant.ListEtu.get(i);
+            if (e != null && e.getGroup() != null) {
+                // Ici, on vérifie si l'étudiant est dans un groupe géré par le prof
+                // Pour l'exemple, on considère que le prof voit tout, 
+                // mais vous devez filtrer avec prof.getNumEnsei()
+                etus.add(e);
+                
+                // On récupère les noms pour les filtres
+                if(e.getGroup().issetGroupTD()) listeGroupes.add(e.getGroup().getGroupTD().getNomGroupTD());
+                if(e.getGroup().issetGroupTP()) listeGroupes.add(e.getGroup().getGroupTP().getNomGroupTP());
+                
+                // Si l'objet Etudiant a une Promotion
+                // listePromos.add(e.getPromo().getNomPromo()); 
+            }
+        }
+
+        tousMesEtudiants.setAll(etus);
+        tableEtudiants.setItems(tousMesEtudiants);
+        
+        // Mise à jour des stats initiales
+        lblTotalEtudiants.setText(String.valueOf(tousMesEtudiants.size()));
+        lblTotalGroupes.setText(String.valueOf(listeGroupes.size()));
+        lblTotalPromos.setText(String.valueOf(listePromos.size()));
+    }
+
+    private void appliquerFiltres() {
+        String promoSelectionnee = comboPromo.getValue();
+        String groupeSelectionne = comboGroupe.getValue();
+
+        ObservableList<Etudiant> filtre = tousMesEtudiants.stream()
+            .filter(e -> {
+                boolean matchPromo = (promoSelectionnee == null || e.getPromotion().getNomPromo().equals(promoSelectionnee));
+                boolean matchGroupe = (groupeSelectionne == null || 
+                    (e.getGroup().issetGroupTD() && e.getGroup().getGroupTD().getNomGroupTD().equals(groupeSelectionne)) ||
+                    (e.getGroup().issetGroupTP() && e.getGroup().getGroupTP().getNomGroupTP().equals(groupeSelectionne)));
+                return matchPromo && matchGroupe;
+            })
+            .collect(Collectors.toCollection(FXCollections::observableArrayList));
+
+        tableEtudiants.setItems(filtre);
+        // On ne change pas les stats du haut car elles représentent l'ensemble de l'activité
+    }
+
+    @FXML
+    private void reinitialiserFiltres() {
+        comboPromo.setValue(null);
+        comboGroupe.setValue(null);
+        tableEtudiants.setItems(tousMesEtudiants);
+    }
+}

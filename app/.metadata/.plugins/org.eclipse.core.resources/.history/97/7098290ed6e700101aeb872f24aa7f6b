@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox spacing="15" xmlns:fx="http://javafx.com/fxml" fx:controller="controleurs.GroupeCreaController">
+    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+
+    <HBox spacing="20" alignment="CENTER_LEFT">
+        <Label text="Promotion :" style="-fx-font-weight: bold;"/>
+        <ComboBox fx:id="comboPromo" onAction="#chargerStatsPromo" prefWidth="200"/>
+        <Region HBox.hgrow="ALWAYS" />
+        <DatePicker fx:id="datePublication" promptText="Publication"/>
+        <Button text="Publier" onAction="#publierMaintenant" style="-fx-base: #2ecc71;"/>
+        <Button text="Supprimer" onAction="#supprimerGroupes" style="-fx-base: #e74c3c;"/>
+    </HBox>
+
+    <HBox spacing="20">
+        <VBox alignment="CENTER" style="-fx-border-color: #bdc3c7; -fx-padding: 15; -fx-border-radius: 10;" HBox.hgrow="ALWAYS">
+            <Label text="Total Étudiants"/><Label fx:id="lblTotalEtu" text="0" style="-fx-font-size: 24; -fx-font-weight: bold;" />
+        </VBox>
+        <VBox alignment="CENTER" style="-fx-border-color: #bdc3c7; -fx-padding: 15; -fx-border-radius: 10;" HBox.hgrow="ALWAYS">
+            <Label text="Redoublants"/><Label fx:id="lblTotalRedoublants" text="0" style="-fx-font-size: 24; -fx-font-weight: bold;" />
+        </VBox>
+        <VBox alignment="CENTER" style="-fx-border-color: #bdc3c7; -fx-padding: 15; -fx-border-radius: 10;" HBox.hgrow="ALWAYS">
+            <Label text="Apprentis"/><Label fx:id="lblTotalApprentis" text="0" style="-fx-font-size: 24; -fx-font-weight: bold;" />
+        </VBox>
+    </HBox>
+
+    <HBox spacing="15" VBox.vgrow="ALWAYS">
+        <VBox spacing="10" style="-fx-border-color: #3498db; -fx-padding: 10; -fx-border-radius: 5;" prefWidth="250">
+            <Label text="Glouton Manuel" style="-fx-font-weight: bold;"/>
+            <Label text="Type :"/>
+            <HBox spacing="10">
+                <RadioButton fx:id="rbTD" text="TD" selected="true">
+                    <toggleGroup><ToggleGroup fx:id="typeGroup"/></toggleGroup>
+                </RadioButton>
+                <RadioButton fx:id="rbTP" text="TP" toggleGroup="$typeGroup"/>
+            </HBox>
+            <Label text="Taille visée :"/>
+            <Spinner fx:id="spinTaille" min="1" max="40" initialValue="20" editable="true" />
+            <Label fx:id="lblInfoGroupes" text="Estimation : 0 groupes" style="-fx-font-style: italic;"/>
+            <Label text="Importance :"/>
+            <Slider fx:id="sliderImportance" />
+            <Button text="Générer" onAction="#genererGloutonManuel" maxWidth="Infinity" style="-fx-base: #3498db;"/>
+        </VBox>
+
+        <VBox spacing="10" style="-fx-border-color: #34495e; -fx-padding: 10; -fx-border-radius: 5;" prefWidth="250">
+            <Label text="Algorithmes Prédéfinis" style="-fx-font-weight: bold;"/>
+            <Label text="Type :"/>
+            <HBox spacing="10">
+                <RadioButton fx:id="rbTD2" text="TD" selected="true">
+                    <toggleGroup><ToggleGroup fx:id="typeGroup"/></toggleGroup>
+                </RadioButton>
+                <RadioButton fx:id="rbTP2" text="TP" toggleGroup="$typeGroup"/>
+            </HBox>
+            <Label text="Taille visée :"/>
+            <Spinner fx:id="spinTaille2" min="1" max="40" initialValue="20" editable="true" />
+            <Label fx:id="lblInfoGroupes2" text="Estimation : 0 groupes" style="-fx-font-style: italic;"/>
+            <ComboBox fx:id="comboGloutons" promptText="Choisir un algo..." maxWidth="Infinity"/>
+            <Region VBox.vgrow="ALWAYS" />
+            <Button text="Lancer Algo" onAction="#genererGloutonListe" maxWidth="Infinity" style="-fx-base: #34495e; -fx-text-fill: white;"/>
+        </VBox>
+
+        <VBox spacing="10" style="-fx-border-color: #7f8c8d; -fx-padding: 10; -fx-border-radius: 5;" HBox.hgrow="ALWAYS">
+            <Label text="Groupes de la Promo" style="-fx-font-weight: bold;"/>
+            <ListView fx:id="listGroupes" VBox.vgrow="ALWAYS" />
+            <HBox spacing="10">
+                <Button text="Voir Membres" onAction="#voirMembres" />
+                <Button text="+ Commentaire" onAction="#ajouterCommentaire" />
+            </HBox>
+        </VBox>
+    </HBox>
+</VBox>

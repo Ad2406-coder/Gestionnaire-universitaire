@@ -1,0 +1,142 @@
+package controleurs;
+
+import Appli.main;
+import Base.Etudiant;
+import Base.Sondage;
+import API.APIClient;
+import API.GsonManager;
+import javafx.fxml.FXML;
+import javafx.scene.control.Hyperlink;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+
+public class infoEtudiantController {
+
+    @FXML private Label numEtuLabel;
+    @FXML private Label nomEtuLabel;
+    @FXML private Label prenomEtuLabel;
+    @FXML private Label genreEtuLabel;
+    @FXML private Label mailProEtuLabel;
+    @FXML private Label mailPersoEtuLabel;
+    @FXML private Label addrEtuLabel;
+    @FXML private Label promoLabel;
+    
+    @FXML private VBox containerSondages; // La VBox critique pour tes liens
+    @FXML private NavBarController navBarController;
+
+    private APIClient apiClient = new APIClient();
+
+    @FXML
+    public void initialize() {
+        try {
+            // 1. Récupérer l'utilisateur de la session (celui du login)
+            Etudiant sessionUser = (Etudiant) main.getCurrentUser();
+            
+            // 2. Charger les données complètes via la Vue SQL
+            String fullData = apiClient.getRawJson("VueEtu1", String.valueOf(sessionUser.getnum()));
+            
+            // 3. Parser avec le Gson dédié (remplit les listes dans GsonManager)
+            Etudiant etuComplet = GsonManager.createSondagePageGson().fromJson(fullData, Etudiant.class);
+
+            // 4. Mise à jour de l'affichage avec l'objet complet
+            if (etuComplet != null) {
+                numEtuLabel.setText(String.valueOf(etuComplet.getnum()));
+                nomEtuLabel.setText(etuComplet.getNom());
+                prenomEtuLabel.setText(etuComplet.getPrenom());
+                genreEtuLabel.setText(etuComplet.getGenre());
+                mailProEtuLabel.setText(etuComplet.getmailpro());
+                mailPersoEtuLabel.setText(etuComplet.getmailperso() != null ? etuComplet.getmailperso() : "Non renseigné");
+                addrEtuLabel.setText(etuComplet.getaddr() != null ? etuComplet.getaddr() : "Non renseignée");
+
+                if (etuComplet.getPromotion() != null) {
+                    promoLabel.setText(etuComplet.getPromotion().getNomPromo());
+                }
+            }
+
+            // 5. Affichage de la liste des sondages
+            updateSondagesList();
+
+            if (navBarController != null) {
+                navBarController.updateNav(0);
+            }
+            
+        } catch (Exception e) {
+            System.err.println("Erreur lors de l'initialisation des infos étudiant");
+            e.printStackTrace();
+        }
+    }
+
+    private void updateSondagesList() {
+        if (containerSondages == null) return;
+        containerSondages.getChildren().clear();
+        containerSondages.setSpacing(15); // Espacement entre les cadres
+
+        if (GsonManager.listSondages.isEmpty()) {
+            containerSondages.getChildren().add(new Label("Aucun sondage disponible."));
+        } else {
+            for (Sondage s : GsonManager.listSondages) {
+                // 1. Création du cadre (HBox)
+                HBox card = new HBox();
+                card.setSpacing(20);
+                card.setPadding(new javafx.geometry.Insets(15));
+                card.setStyle("-fx-background-color: #f9f9f9; -fx-border-color: #eeeeee; " +
+                              "-fx-border-radius: 5; -fx-background-radius: 5;");
+
+                // 2. Infos du sondage (VBox gauche)
+                VBox infos = new VBox(5);
+                Label titre = new Label(s.getNomSondage());
+                titre.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
+                
+                // On peut afficher la date de fin (si elle est dans ton objet Sondage)
+                Label dateFin = new Label("Fin le : " + (s.getDateFin() != null ? s.getDateFin() : "Non définie"));
+                dateFin.setStyle("-fx-text-fill: #888888; -fx-font-size: 12px;");
+                
+                infos.getChildren().addAll(titre, dateFin);
+                HBox.setHgrow(infos, Priority.ALWAYS);
+
+                // 3. Statut (Badge Droite)
+                boolean dejaRepondu = aDejaRepondu(s.getNumSondage());
+                Label statut = new Label(dejaRepondu ? "COMPLÉTÉ" : "À FAIRE");
+                statut.setPadding(new javafx.geometry.Insets(3, 8, 3, 8));
+                
+                if (dejaRepondu) {
+                    statut.setStyle("-fx-background-color: #d4edda; -fx-text-fill: #155724; " +
+                                   "-fx-font-weight: bold; -fx-font-size: 10px; -fx-background-radius: 10;");
+                } else {
+                    statut.setStyle("-fx-background-color: #f8d7da; -fx-text-fill: #721c24; " +
+                                   "-fx-font-weight: bold; -fx-font-size: 10px; -fx-background-radius: 10;");
+                }
+
+                // 4. Action au clic sur le cadre
+                card.setOnMouseClicked(e -> {
+                    if (!dejaRepondu) {
+                        System.out.println("Ouverture du sondage : " + s.getNomSondage());
+                        // Code pour changer de page vers le formulaire
+                    } else {
+                        System.out.println("Sondage déjà rempli.");
+                    }
+                });
+                
+                // Changement de curseur pour montrer que c'est cliquable
+                card.setCursor(javafx.scene.Cursor.HAND);
+
+                card.getChildren().addAll(infos, statut);
+                containerSondages.getChildren().add(card);
+            }
+        }
+    }
+
+    /**
+     * Vérifie si le sondage est présent dans la liste des réponses chargées par le Gson
+     */
+    private boolean aDejaRepondu(int idSondage) {
+        for (Base.Repond r : GsonManager.listReponses) {
+            if (r.getSondage().getNumSondage() == idSondage) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

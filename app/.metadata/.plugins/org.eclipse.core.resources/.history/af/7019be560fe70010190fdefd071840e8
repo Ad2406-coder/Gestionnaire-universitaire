@@ -1,0 +1,20 @@
+package Base;
+
+public class redoublement {
+//////// Attributs 
+    int Numredoublement;
+    Promotion promo;
+    Etudiant etu;
+
+//////// Constructeur avec paramètres 
+    public redoublement(int num, Promotion promo, Etudiant etu) {
+        Numredoublement = num;
+        this.promo = promo;
+        this.etu = etu;
+    }
+
+//////// Getter / Setter 
+
+//////// Fonction 
+
+}

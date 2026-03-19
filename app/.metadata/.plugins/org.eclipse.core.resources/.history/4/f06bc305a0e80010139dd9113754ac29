@@ -1,0 +1,97 @@
+package API;
+
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
+public class APIClient {
+    private static final String BASE_URL = "https://webdev.iut-orsay.fr/~adaly1/SAE/api//index.php?action=";
+    private static final String IUT_USER = "votre_login_iut"; // ex: adaly1
+    private static final String IUT_PASS = "votre_mot_de_passe";
+
+    public String authentifier(String userLogin, String userPass) throws Exception {
+        
+        // 1. Encodage des paramètres pour éviter les erreurs avec les '@' ou espaces
+        String loginEnc = URLEncoder.encode(userLogin, StandardCharsets.UTF_8);
+        String passEnc = URLEncoder.encode(userPass, StandardCharsets.UTF_8);
+        
+        // Construction de l'URL finale
+        String finalUrl = BASE_URL + "?action=login&user=" + loginEnc + "&pass=" + passEnc;
+        
+        // 2. Préparation de l'en-tête d'autorisation (Basic Auth)
+        String auth = IUT_USER + ":" + IUT_PASS;
+        String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
+
+        // 3. Création de la requête avec le Header "Authorization"
+        HttpClient client = HttpClient.newHttpClient();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(finalUrl))
+                .header("Authorization", "Basic " + encodedAuth) // C'est cette ligne qui débloque le 401
+                .GET()
+                .build();
+
+        // 4. Envoi et récupération de la réponse
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            System.out.println("Code d'erreur : " + response.statusCode());
+            // Si on a encore un 401 ici, c'est que IUT_USER ou IUT_PASS est faux
+        }
+
+        return response.body();
+    }
+    
+
+    public String getEnseignants() throws Exception {
+        HttpClient client = HttpClient.newHttpClient();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(BASE_URL + "enseignants"))
+                .GET()
+                .build();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        return response.body(); 
+    }
+    
+    
+    
+    public String login(String login, String password) throws Exception {
+        String url = BASE_URL + "login&user=" + login + "&pass=" + password;
+        HttpClient client = HttpClient.newHttpClient();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .GET() 
+                .build();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        return response.body(); 
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+}

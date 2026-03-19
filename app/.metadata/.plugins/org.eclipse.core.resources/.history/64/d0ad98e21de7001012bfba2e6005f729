@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="controleurs.EtudiantController">
+    <top>
+        <VBox>
+            <fx:include source="NavBar.fxml" />
+            
+            <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 15; -fx-background-color: #f8f9fa; -fx-border-color: #dee2e6; -fx-border-width: 0 0 1 0;">
+                <Label text="🔍" />
+                <TextField fx:id="txtSearch" promptText="Rechercher..." onKeyReleased="#filtrerTableau" prefWidth="150"/>
+                
+                <Separator orientation="VERTICAL" />
+
+                <Label text="Promo :" />
+                <ComboBox fx:id="comboPromoFilter" onAction="#majListeGroupes" prefWidth="150" />
+
+                <Label text="Groupe :" />
+                <ComboBox fx:id="comboGroupFilter" onAction="#filtrerTableau" prefWidth="120" />
+
+                <Button text="Reset" onAction="#resetFilter" />
+                
+                <Separator orientation="VERTICAL" />
+                
+                <Button text="Importer Notes" onAction="#importerNotes" style="-fx-background-color: #6f42c1; -fx-text-fill: white;" />
+                <Button text="Exporter CSV" onAction="#exporterDonnees" style="-fx-background-color: #17a2b8; -fx-text-fill: white;" />
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <TableView fx:id="tableEtudiants">
+            <columns>
+                <TableColumn fx:id="colNum" text="ID" prefWidth="50" />
+                <TableColumn fx:id="colNom" text="Nom" prefWidth="120" />
+                <TableColumn fx:id="colPrenom" text="Prénom" prefWidth="120" />
+                <TableColumn fx:id="colPromo" text="Promotion" prefWidth="150" />
+                <TableColumn fx:id="colMail" text="Mail Pro" prefWidth="200" />
+                <TableColumn fx:id="colMoyenne" text="Moyenne" prefWidth="80" />
+            </columns>
+        </TableView>
+    </center>
+    
+    <bottom>
+        <Label fx:id="lblStatus" text="Prêt" style="-fx-padding: 5;" />
+    </bottom>
+</BorderPane>

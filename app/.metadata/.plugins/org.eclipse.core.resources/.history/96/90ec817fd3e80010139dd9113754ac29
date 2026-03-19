@@ -1,0 +1,89 @@
+package controleurs;
+
+import Appli.main;
+import Base.Etudiant;
+import Base.Sondage;
+import API.APIClient;
+import API.GsonManager;
+import javafx.fxml.FXML;
+import javafx.scene.control.Hyperlink;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+
+public class infoEtudiantController {
+
+    @FXML private Label numEtuLabel;
+    @FXML private Label nomEtuLabel;
+    @FXML private Label prenomEtuLabel;
+    @FXML private Label genreEtuLabel;
+    @FXML private Label mailProEtuLabel;
+    @FXML private Label mailPersoEtuLabel;
+    @FXML private Label addrEtuLabel;
+    @FXML private Label promoLabel;
+    
+    @FXML private VBox containerSondages; // La VBox critique pour tes liens
+    @FXML private NavBarController navBarController;
+
+    private APIClient apiClient = new APIClient();
+
+    @FXML
+    public void initialize() {
+        try {
+            // 1. Récupérer l'utilisateur de la session (celui du login)
+            Etudiant sessionUser = (Etudiant) main.getCurrentUser();
+            
+            // 2. Charger les données complètes via la Vue SQL
+            String fullData = apiClient.getRawJson("VueEtu1", String.valueOf(sessionUser.getnum()));
+            
+            // 3. Parser avec le Gson dédié (remplit les listes dans GsonManager)
+            Etudiant etuComplet = GsonManager.createSondagePageGson().fromJson(fullData, Etudiant.class);
+
+            // 4. Mise à jour de l'affichage avec l'objet complet
+            if (etuComplet != null) {
+                numEtuLabel.setText(String.valueOf(etuComplet.getnum()));
+                nomEtuLabel.setText(etuComplet.getNom());
+                prenomEtuLabel.setText(etuComplet.getPrenom());
+                genreEtuLabel.setText(etuComplet.getGenre());
+                mailProEtuLabel.setText(etuComplet.getmailpro());
+                mailPersoEtuLabel.setText(etuComplet.getmailperso() != null ? etuComplet.getmailperso() : "Non renseigné");
+                addrEtuLabel.setText(etuComplet.getaddr() != null ? etuComplet.getaddr() : "Non renseignée");
+
+                if (etuComplet.getPromotion() != null) {
+                    promoLabel.setText(etuComplet.getPromotion().getNomPromo());
+                }
+            }
+
+            // 5. Affichage de la liste des sondages
+            updateSondagesList();
+
+            if (navBarController != null) {
+                navBarController.updateNav(0);
+            }
+            
+        } catch (Exception e) {
+            System.err.println("Erreur lors de l'initialisation des infos étudiant");
+            e.printStackTrace();
+        }
+    }
+
+    private void updateSondagesList() {
+        // Sécurité anti-crash
+        if (containerSondages == null) return;
+
+        containerSondages.getChildren().clear();
+        
+        if (GsonManager.listSondages.isEmpty()) {
+            containerSondages.getChildren().add(new Label("Aucun sondage en cours."));
+        } else {
+            for (Sondage s : GsonManager.listSondages) {
+                Hyperlink link = new Hyperlink("📋 " + s.getNomSondage());
+                link.setStyle("-fx-font-size: 14px; -fx-text-fill: #a50044;");
+                link.setOnAction(e -> {
+                    System.out.println("Clic sur le sondage : " + s.getNomSondage());
+                    // Logique pour charger la page de réponse ici
+                });
+                containerSondages.getChildren().add(link);
+            }
+        }
+    }
+}

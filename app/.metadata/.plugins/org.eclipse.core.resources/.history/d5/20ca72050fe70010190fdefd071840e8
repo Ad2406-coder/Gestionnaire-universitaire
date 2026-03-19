@@ -1,0 +1,123 @@
+package controleurs;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.chart.*;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import Base.*;
+import java.util.ArrayList;
+
+public class ResponsableController {
+
+    @FXML private Label lblTotalEtudiants, lblSondagesCours, lblGroupesNonPublies, lblGroupesPublies;
+    @FXML private TableView<Sondage> tableSondages;
+    @FXML private TableColumn<Sondage, String> colNomSondage, colPromo, colParticipation;
+    @FXML private PieChart chartPromos;
+    @FXML private PieChart chartRedoublants, chartAlternants, chartParcours;
+
+    // Simulation de tes listes globales (à adapter selon tes noms de variables)
+    private ArrayList<Sondage> tousLesSondages = new ArrayList<>();
+    private ArrayList<Repond> toutesLesReponses = new ArrayList<>();
+
+    @FXML
+    public void initialize() {
+        configurerTableau();
+        actualiserDonnees();
+    }
+
+    private void configurerTableau() {
+        colNomSondage.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getNomSondage()));
+        colPromo.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getPromo().getNomPromo()));
+        
+        // Calcul du taux de participation
+        colParticipation.setCellValueFactory(data -> {
+            Sondage s = data.getValue();
+            double taux = calculerTaux(s);
+            return new SimpleStringProperty(String.format("%.1f%%", taux));
+        });
+    }
+
+    private double calculerTaux(Sondage s) {
+        int totalEtuPromo = 0;
+        for (int i = 0; i < Etudiant.ListEtu.length()-1; i++) {
+            Etudiant e = Etudiant.ListEtu.get(i);
+            if (e.getPromotion().equals(s.getPromo())) {
+                totalEtuPromo++;
+            }
+        }
+
+        if (totalEtuPromo == 0) return 0.0;
+
+        // Compter les étudiants uniques ayant répondu
+        ArrayList<Etudiant> etudiantsAyantRepondu = new ArrayList<>();
+        for (Repond r : Repond.ListRepond) {
+            if (r.getSondage().equals(s)) {
+                Etudiant e = r.getEtudiant();
+                if (!etudiantsAyantRepondu.contains(e)) {
+                    etudiantsAyantRepondu.add(e);
+                }
+            }
+        }
+
+        return (double) etudiantsAyantRepondu.size() / totalEtuPromo * 100;
+    }
+
+    private void actualiserDonnees() {
+        lblTotalEtudiants.setText(String.valueOf(Etudiant.ListEtu.length()));
+
+        int actifs = 0;
+        for (Sondage s : Sondage.Sondages) {
+            if (s.isEnCours()) {
+                actifs++;
+            }
+        }
+        lblSondagesCours.setText(String.valueOf(actifs));
+        
+		tableSondages.setItems(FXCollections.observableArrayList(Sondage.Sondages));
+		remplirGraphiques();
+        // Rafraîchissement optionnel si besoin
+        tableSondages.refresh();
+    }
+    
+    private void remplirGraphiques() {
+        int redoublants = 0, nonRedoublants = 0;
+        int alternants = 0, classiques = 0;
+        
+        // Pour les parcours, on utilise une Map pour compter dynamiquement
+        java.util.Map<String, Integer> compteParcours = new java.util.HashMap<>();
+
+        for (int i = 0; i < Etudiant.ListEtu.length(); i++) {
+            Etudiant e = Etudiant.ListEtu.get(i);
+
+            // 1. Logique Redoublants (supposant un boolean isRedoublant dans Etudiant)
+            if (e.isRedoublant()) redoublants++; else nonRedoublants++;
+
+            // 2. Logique Alternance (supposant un boolean isAlternant)
+            if (e.isAlternant()) alternants++; else classiques++;
+
+            // 3. Logique Parcours
+            String nomParcours = e.getParcours(); // ou e.getPromotion().getNom()
+            compteParcours.put(nomParcours, compteParcours.getOrDefault(nomParcours, 0) + 1);
+        }
+
+        // Remplissage Redoublants
+        chartRedoublants.setData(FXCollections.observableArrayList(
+            new PieChart.Data("Redoublants", redoublants),
+            new PieChart.Data("Non Redoublants", nonRedoublants)
+        ));
+
+        // Remplissage Alternance
+        chartAlternants.setData(FXCollections.observableArrayList(
+            new PieChart.Data("Alternants", alternants),
+            new PieChart.Data("Initiaux", classiques)
+        ));
+
+        // Remplissage Parcours
+        ObservableList<PieChart.Data> parcoursData = FXCollections.observableArrayList();
+        for (java.util.Map.Entry<String, Integer> entry : compteParcours.entrySet()) {
+            parcoursData.add(new PieChart.Data(entry.getKey(), entry.getValue()));
+        }
+        chartParcours.setData(parcoursData);
+    }
+}

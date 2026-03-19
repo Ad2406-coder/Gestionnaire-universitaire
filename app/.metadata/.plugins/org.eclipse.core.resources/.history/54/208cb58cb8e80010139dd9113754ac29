@@ -1,0 +1,48 @@
+package Base;
+
+import java.util.ArrayList;
+
+import com.google.gson.annotations.SerializedName;
+
+public class Promotion {
+//////// Attributs 
+   @SerializedName("NumPromo")
+    private int numPromo;
+   @SerializedName("NomPromo")
+   String NomPromo ="";
+   @SerializedName("NumSemestre")
+    private Semestre numSemestre;
+
+    private int annee ;
+    public static ArrayList<Promotion> ListPromo = new  ArrayList<Promotion>();
+
+//////// Constructeur avec paramètres 
+    public Promotion(int numPromo, Semestre numSemestre, int annee) {
+        this.numPromo = numPromo;
+        this.numSemestre = numSemestre;
+        this.annee = annee;
+        ListPromo.add(this);
+    }
+    
+
+
+//////// Getter / Setter 
+    @Override
+    public String toString() {
+        return this.getNomPromo();
+    }
+
+
+public String getNomPromo() {
+	return "promotion " + annee +" "+numSemestre.getNomSemestre();
+}
+public Semestre getnumSemestre() {
+	return numSemestre;
+}
+public int getnumPromo() {
+	return numPromo;
+}
+
+//////// Fonction 
+
+}

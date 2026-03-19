@@ -1,0 +1,142 @@
+package controleurs;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import java.util.HashSet;
+import java.util.Set;
+import Appli.main;
+import Base.*;
+
+public class EnsembleEnseignantController {
+
+    @FXML private Label lblTotalEtudiants, lblTotalGroupes, lblTotalPromos, lblMoyenneGroupe, lblMoyenneGlobale;
+    @FXML private TableView<Etudiant> tableEtudiants;
+    @FXML private TableColumn<Etudiant, String> colNom, colPrenom, colMail, colGroupe, colMoyenne;
+    @FXML private ComboBox<String> comboPromo, comboGroupe;
+
+    private ObservableList<Etudiant> masterData = FXCollections.observableArrayList();
+
+    @FXML
+    public void initialize() {
+        // 1. Config Colonnes
+        colNom.setCellValueFactory(new PropertyValueFactory<>("nomEtu"));
+        colPrenom.setCellValueFactory(new PropertyValueFactory<>("prenomEtu"));
+        colMail.setCellValueFactory(new PropertyValueFactory<>("mailProEtu"));
+        
+        colGroupe.setCellValueFactory(cellData -> {
+            Etudiant e = cellData.getValue();
+            if (e == null || e.getGroup() == null) return new SimpleStringProperty("-");
+            String td = e.getGroup().issetGroupTD() ? e.getGroup().getGroupTD().getNomGroupTD() : "";
+            String tp = e.getGroup().issetGroupTP() ? e.getGroup().getGroupTP().getNomGroupTP() : "";
+            if (!td.isEmpty() && !tp.isEmpty()) return new SimpleStringProperty(td + " / " + tp);
+            return new SimpleStringProperty(td.isEmpty() ? tp : td);
+        });
+
+        // Colonne Moyenne avec couleur conditionnelle
+        colMoyenne.setCellValueFactory(cellData -> {
+            double note = cellData.getValue().getMoyenneSimulation();
+            return new SimpleStringProperty(String.format("%.2f", note));
+        });
+
+        colMoyenne.setCellFactory(column -> new TableCell<Etudiant, String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    setText(item);
+                    double val = Double.parseDouble(item.replace(",", "."));
+                    if (val < 10.0) setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
+                    else setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold;");
+                }
+            }
+        });
+
+        // 2. Chargement des données
+        chargerDonnees();
+        
+        // 3. Setup des filtres
+        comboPromo.setOnAction(e -> appliquerFiltre());
+        comboGroupe.setOnAction(e -> appliquerFiltre());
+        
+        // Calcul initial de la moyenne globale
+        calculerMoyenneGlobale();
+    }
+
+    private void chargerDonnees() {
+        Set<Etudiant> etudiantsSet = new HashSet<>();
+        Set<String> promosSet = new HashSet<>();
+        Set<String> groupesSet = new HashSet<>();
+
+        if (Etudiant.ListEtu != null) {
+            for (int i = 0; i < Etudiant.ListEtu.length(); i++) {
+                Etudiant e = Etudiant.ListEtu.get(i);
+                if (e != null) {
+                    etudiantsSet.add(e);
+                    if(e.getPromo() != null) promosSet.add(e.getPromo().getNomPromo());
+                    if(e.getGroup().issetGroupTD()) groupesSet.add(e.getGroup().getGroupTD().getNomGroupTD());
+                    if(e.getGroup().issetGroupTP()) groupesSet.add(e.getGroup().getGroupTP().getNomGroupTP());
+                }
+            }
+        }
+        
+        masterData.setAll(etudiantsSet);
+        tableEtudiants.setItems(masterData);
+        
+        comboPromo.setItems(FXCollections.observableArrayList(promosSet).sorted());
+        comboGroupe.setItems(FXCollections.observableArrayList(groupesSet).sorted());
+
+        lblTotalEtudiants.setText(String.valueOf(etudiantsSet.size()));
+        lblTotalGroupes.setText(String.valueOf(groupesSet.size()));
+        lblTotalPromos.setText(String.valueOf(promosSet.size()));
+        
+        // Par défaut, la moyenne groupe = moyenne globale au début
+        calculerMoyenneGroupe(masterData);
+    }
+
+    private void appliquerFiltre() {
+        String p = comboPromo.getValue();
+        String g = comboGroupe.getValue();
+
+        FilteredList<Etudiant> filteredList = new FilteredList<>(masterData, e -> {
+            boolean matchP = (p == null || (e.getPromo() != null && e.getPromo().getNomPromo().equals(p)));
+            boolean matchG = (g == null || 
+                            (e.getGroup().issetGroupTD() && e.getGroup().getGroupTD().getNomGroupTD().equals(g)) ||
+                            (e.getGroup().issetGroupTP() && e.getGroup().getGroupTP().getNomGroupTP().equals(g)));
+            return matchP && matchG;
+        });
+
+        tableEtudiants.setItems(filteredList);
+        calculerMoyenneGroupe(filteredList);
+    }
+
+    private void calculerMoyenneGlobale() {
+        if (masterData.isEmpty()) return;
+        double total = masterData.stream().mapToDouble(Etudiant::getMoyenneSimulation).sum();
+        lblMoyenneGlobale.setText(String.format("%.2f", total / masterData.size()));
+    }
+
+    private void calculerMoyenneGroupe(ObservableList<Etudiant> liste) {
+        if (liste.isEmpty()) {
+            lblMoyenneGroupe.setText("0.00");
+            return;
+        }
+        double total = liste.stream().mapToDouble(Etudiant::getMoyenneSimulation).sum();
+        lblMoyenneGroupe.setText(String.format("%.2f", total / liste.size()));
+    }
+
+    @FXML
+    private void reinitialiserFiltres() {
+        comboPromo.setValue(null);
+        comboGroupe.setValue(null);
+        tableEtudiants.setItems(masterData);
+        calculerMoyenneGroupe(masterData);
+    }
+}

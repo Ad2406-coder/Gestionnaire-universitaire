@@ -1,0 +1,10 @@
+open module Applie {
+    requires javafx.controls;
+    requires javafx.fxml;
+    requires javafx.graphics;
+    requires javafx.base;
+
+    exports Appli;
+    exports Base;
+    exports controleurs;
+}

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox spacing="0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" 
+      fx:controller="controleurs.EtudiantController" style="-fx-background-color: #fcfcfc;">
+    
+    <fx:include source="NavBar.fxml"/>
+
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent; -fx-background: #fcfcfc; -fx-border-color: transparent;">
+        <content>
+            <VBox spacing="20" style="-fx-padding: 25;">
+                
+                <Label text="Mes infos personnelles" 
+                       style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #0c0d16;" />
+
+                <VBox spacing="15" style="-fx-background-color: white; -fx-padding: 20; -fx-border-color: #dddddd; -fx-border-radius: 8; -fx-background-radius: 8;">
+                    <Label text="Identité" style="-fx-font-weight: bold; -fx-text-fill: #a50044; -fx-font-size: 14px;"/>
+                    <GridPane hgap="40" vgap="12">
+                        <Label text="N° Étudiant :" GridPane.columnIndex="0" GridPane.rowIndex="0" style="-fx-text-fill: #666666;"/>
+                        <Label fx:id="numEtuLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                        
+                        <Label text="Nom :" GridPane.columnIndex="0" GridPane.rowIndex="1" style="-fx-text-fill: #666666;"/>
+                        <Label fx:id="nomEtuLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        
+                        <Label text="Prénom :" GridPane.columnIndex="0" GridPane.rowIndex="2" style="-fx-text-fill: #666666;"/>
+                        <Label fx:id="prenomEtuLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                        <Label text="Genre :" GridPane.columnIndex="0" GridPane.rowIndex="3" style="-fx-text-fill: #666666;"/>
+                        <Label fx:id="genreEtuLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                    </GridPane>
+                </VBox>
+
+                <VBox spacing="15" style="-fx-background-color: white; -fx-padding: 20; -fx-border-color: #dddddd; -fx-border-radius: 8; -fx-background-radius: 8;">
+                    <Label text="Contact" style="-fx-font-weight: bold; -fx-text-fill: #a50044; -fx-font-size: 14px;"/>
+                    <GridPane hgap="40" vgap="12">
+                        <Label text="Email Pro :" GridPane.columnIndex="0" GridPane.rowIndex="0" style="-fx-text-fill: #666666;"/>
+                        <Label fx:id="mailProEtuLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                        
+                        <Label text="Email Perso :" GridPane.columnIndex="0" GridPane.rowIndex="1" style="-fx-text-fill: #666666;"/>
+                        <Label fx:id="mailPersoEtuLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        
+                        <Label text="Adresse :" GridPane.columnIndex="0" GridPane.rowIndex="2" style="-fx-text-fill: #666666;"/>
+                        <Label fx:id="addrEtuLabel" text="..." GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                    </GridPane>
+                </VBox>
+
+                <VBox spacing="10" minHeight="200" 
+                      style="-fx-background-color: #ffffff; -fx-padding: 20; -fx-border-color: #dddddd; -fx-border-style: dashed; -fx-border-radius: 8; -fx-background-radius: 8;">
+                    <Label text="Informations complémentaires" style="-fx-font-weight: bold; -fx-text-fill: #999999;" />
+                    <Label text="Espace réservé aux notifications de scolarité..." style="-fx-italic: true; -fx-text-fill: #bbbbbb;" />
+                </VBox>
+
+            </VBox>
+        </content>
+    </ScrollPane>
+</VBox>

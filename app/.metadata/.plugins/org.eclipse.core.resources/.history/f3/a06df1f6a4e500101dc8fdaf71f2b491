@@ -1,0 +1,117 @@
+package controleurs;
+
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.control.Label;
+import javafx.scene.control.Button;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.BorderPane;
+import java.io.IOException;
+
+public class MainController {
+    
+    @FXML private BorderPane mainContainer;
+    @FXML private Label userRoleLabel;
+    @FXML private HBox userInfoArea;
+    @FXML private Button logoutButton;
+    
+    private boolean isLoggedIn = false;
+    
+    /**
+     * Affiche/masque la zone utilisateur selon l'état de connexion
+     */
+    private void updateUserInfoVisibility() {
+        userInfoArea.setVisible(isLoggedIn);
+        userInfoArea.setManaged(isLoggedIn); // Important pour le layout
+    }
+    
+    /**
+     * Connecte un utilisateur
+     */
+    public void login(String role) {
+        isLoggedIn = true;
+        userRoleLabel.setText(role);
+        updateUserInfoVisibility();
+    }
+    
+    /**
+     * Déconnecte l'utilisateur
+     */
+    public void logout() {
+        isLoggedIn = false;
+        updateUserInfoVisibility();
+        chargerPage("Login.fxml");
+    }
+    
+    /**
+     * Définit le rôle de l'utilisateur
+     */
+    public void setRole(String role) {
+        userRoleLabel.setText(role);
+        if (!role.equals("Non connecté")) {
+            login(role);
+        }
+    }
+    
+    /**
+     * Charge une page dans le conteneur principal
+     */
+    public void chargerPage(String fxmlFile) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/Vue/" + fxmlFile));
+            Parent view = loader.load();
+            
+            // Gestion des contrôleurs enfants
+            Object controller = loader.getController();
+            
+            if (controller instanceof LoginController) {
+                ((LoginController) controller).setMainController(this);
+                logout(); // Masquer la zone utilisateur sur la page login
+            } else if (controller instanceof VueEtudiantController) {
+                ((VueEtudiantController) controller).setMainController(this);
+                login("Étudiant");
+            } else if (controller instanceof VueEnseignantController) {
+                ((VueEnseignantController) controller).setMainController(this);
+                login("Enseignant");
+            }
+            
+            mainContainer.setCenter(view);
+            
+        } catch (IOException e) {
+            System.err.println("Erreur de chargement de la page : " + fxmlFile);
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Gestionnaire de déconnexion
+     */
+    @FXML
+    private void handleLogout() {
+        logout();
+    }
+    
+    /**
+     * Effets hover pour le bouton déconnexion
+     */
+    @FXML
+    private void onLogoutButtonHover() {
+        logoutButton.setStyle("-fx-background-color: #a50044; " +
+                             "-fx-text-fill: WHITE; " +
+                             "-fx-border-color: #a50044;" +
+                             "-fx-border-width: 1;" +
+                             "-fx-border-radius: 3;" +
+                             "-fx-padding: 5 15;");
+    }
+    
+    @FXML
+    private void onLogoutButtonExit() {
+        logoutButton.setStyle("-fx-background-color: transparent; " +
+                             "-fx-text-fill: WHITE; " +
+                             "-fx-border-color: #a50044;" +
+                             "-fx-border-width: 1;" +
+                             "-fx-border-radius: 3;" +
+                             "-fx-padding: 5 15;");
+    }
+}

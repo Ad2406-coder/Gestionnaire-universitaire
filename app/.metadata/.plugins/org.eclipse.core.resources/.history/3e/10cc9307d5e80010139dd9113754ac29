@@ -1,0 +1,140 @@
+package controleurs;
+
+import Appli.main;
+import Base.Etudiant;
+import Base.Sondage;
+import API.APIClient;
+import API.GsonManager;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.Hyperlink;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+
+public class infoEtudiantController {
+
+    @FXML private Label numEtuLabel;
+    @FXML private Label nomEtuLabel;
+    @FXML private Label prenomEtuLabel;
+    @FXML private Label genreEtuLabel;
+    @FXML private Label mailProEtuLabel;
+    @FXML private Label mailPersoEtuLabel;
+    @FXML private Label addrEtuLabel;
+    @FXML private Label promoLabel;
+    @FXML private TableView<Note> tableNotes;
+    @FXML private TableColumn<Note, String> colSemestre;
+    @FXML private TableColumn<Note, String> colMatiere;
+    @FXML private TableColumn<Note, Double> colNote;
+    @FXML private TableColumn<Note, Double> colNoteMax;
+    
+    @FXML private VBox containerSondages; // La VBox critique pour tes liens
+    @FXML private NavBarController navBarController;
+
+    private APIClient apiClient = new APIClient();
+
+    @FXML
+    public void initialize() {
+        try {
+            // 1. Récupérer l'utilisateur de la session (celui du login)
+            Etudiant sessionUser = (Etudiant) main.getCurrentUser();
+            
+            // 2. Charger les données complètes via la Vue SQL
+            String fullData = apiClient.getRawJson("VueEtu1", String.valueOf(sessionUser.getnum()));
+            
+            // 3. Parser avec le Gson dédié (remplit les listes dans GsonManager)
+            Etudiant etuComplet = GsonManager.createSondagePageGson().fromJson(fullData, Etudiant.class);
+
+            // 4. Mise à jour de l'affichage avec l'objet complet
+            if (etuComplet != null) {
+                numEtuLabel.setText(String.valueOf(etuComplet.getnum()));
+                nomEtuLabel.setText(etuComplet.getNom());
+                prenomEtuLabel.setText(etuComplet.getPrenom());
+                genreEtuLabel.setText(etuComplet.getGenre());
+                mailProEtuLabel.setText(etuComplet.getmailpro());
+                mailPersoEtuLabel.setText(etuComplet.getmailperso() != null ? etuComplet.getmailperso() : "Non renseigné");
+                addrEtuLabel.setText(etuComplet.getaddr() != null ? etuComplet.getaddr() : "Non renseignée");
+
+                if (etuComplet.getPromotion() != null) {
+                    promoLabel.setText(etuComplet.getPromotion().getNomPromo());
+                }
+            }
+
+            // 5. Affichage de la liste des sondages
+            updateSondagesList();
+
+            if (navBarController != null) {
+                navBarController.updateNav(0);
+            }
+            
+        } catch (Exception e) {
+            System.err.println("Erreur lors de l'initialisation des infos étudiant");
+            e.printStackTrace();
+        }
+    }
+
+    private void updateSondagesList() {
+        if (containerSondages == null) return;
+        containerSondages.getChildren().clear();
+        containerSondages.setSpacing(10);
+
+        for (Sondage s : GsonManager.listSondages) {
+            HBox row = new HBox();
+            row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            row.setPadding(new javafx.geometry.Insets(12, 15, 12, 15));
+            row.setSpacing(15);
+            
+            // --- Design de base ---
+            row.setStyle("-fx-background-color: white; -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-radius: 8;");
+
+            // --- Infos Gauche ---
+            VBox txtBox = new VBox(3);
+            Label name = new Label(s.getNomSondage());
+            name.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
+            
+            java.text.SimpleDateFormat outFmt = new java.text.SimpleDateFormat("dd/MM/yyyy");
+            String dateFinStr = s.getDateFin() != null ? outFmt.format(s.getDateFin()) : "Inconnue";
+            Label lblDate = new Label("Date de fin : " + dateFinStr);
+            lblDate.setStyle("-fx-text-fill: #777777; -fx-font-size: 11px;");
+            
+            txtBox.getChildren().addAll(name, lblDate);
+            HBox.setHgrow(txtBox, Priority.ALWAYS);
+
+            // --- Logique de Statut & Bouton ---
+            boolean repondu = aDejaRepondu(s.getNumSondage());
+            Button btnAction = new Button();
+            btnAction.setPrefWidth(100);
+
+            if (s.estTerminer()) {
+                btnAction.setText("Terminé");
+                btnAction.setDisable(true);
+                btnAction.setStyle("-fx-background-color: #f0f0f0; -fx-text-fill: #bbbbbb;");
+                row.setOpacity(0.6);
+            } else if (repondu) {
+                btnAction.setText("Modifier");
+                btnAction.setStyle("-fx-background-color: #d4edda; -fx-text-fill: #155724; -fx-cursor: hand;");
+                btnAction.setOnAction(e -> ouvrirSondage(s));
+            } else {
+                btnAction.setText("Répondre");
+                btnAction.setStyle("-fx-background-color: #a50044; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
+                btnAction.setOnAction(e -> ouvrirSondage(s));
+            }
+
+            row.getChildren().addAll(txtBox, btnAction);
+            containerSondages.getChildren().add(row);
+        }
+    }
+
+    /**
+     * Vérifie si le sondage est présent dans la liste des réponses chargées par le Gson
+     */
+    private boolean aDejaRepondu(int idSondage) {
+        for (Base.Repond r : GsonManager.listReponses) {
+            if (r.getSondage().getNumSondage() == idSondage) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Button?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane fx:id="mainContainer" xmlns:fx="http://javafx.com/fxml/1" 
+            fx:controller="controleurs.MainController">
+    
+    <!-- TOP: En-tête -->
+    <top>
+        <HBox style="-fx-background-color: #0c0d16; -fx-padding: 20;">
+            
+            <!-- Logo/Title à gauche -->
+            <Label text="université PARIS-SACLAY" 
+                   style="-fx-text-fill: #a50044; -fx-font-size: 18px; -fx-font-weight: bold;" />
+            
+            <!-- Espace vide au centre -->
+            <Region HBox.hgrow="ALWAYS" />
+            
+            <!-- Zone utilisateur à droite (cachée par défaut) -->
+            <HBox fx:id="userInfoArea" spacing="15" alignment="CENTER_RIGHT" visible="false">
+                
+                <!-- Rôle de l'utilisateur -->
+                <VBox alignment="CENTER_RIGHT" spacing="2">
+                    <Label text="Connecté en tant que :" 
+                           style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" />
+                    <Label fx:id="userRoleLabel" text="Étudiant" 
+                           style="-fx-text-fill: WHITE; -fx-font-size: 14px; -fx-font-weight: bold;" />
+                </VBox>
+                
+                <!-- Séparateur vertical -->
+                <Region style="-fx-background-color: #4a4a4a; -fx-pref-width: 1; -fx-pref-height: 30;" />
+                
+                <!-- Bouton Déconnexion -->
+                <Button fx:id="logoutButton" text="Déconnexion" 
+                        onAction="#handleLogout"
+                        style="-fx-background-color: transparent; 
+                               -fx-text-fill: WHITE; 
+                               -fx-border-color: #a50044;
+                               -fx-border-width: 1;
+                               -fx-border-radius: 3;
+                               -fx-padding: 5 15;
+                               -fx-cursor: hand;"
+                        onMouseEntered="#onLogoutButtonHover"
+                        onMouseExited="#onLogoutButtonExit" />
+                
+            </HBox>
+            
+        </HBox>
+    </top>
+    
+    <!-- CENTER: Contenu principal -->
+    <center>
+        <!-- Le contenu sera chargé dynamiquement -->
+    </center>
+    
+    <!-- BOTTOM: Pied de page -->
+    <bottom>
+        <HBox style="-fx-background-color: #0c0d16; -fx-padding: 10;">
+            <Label text="SAE S3 - Gestion des Groupes" 
+                   style="-fx-text-fill: WHITE; -fx-font-size: 12px;" />
+        </HBox>
+    </bottom>
+    
+</BorderPane>

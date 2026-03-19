@@ -1,0 +1,6 @@
+package Base;
+
+public interface User {
+	public String getRole();
+	public String getNomComplet();
+}

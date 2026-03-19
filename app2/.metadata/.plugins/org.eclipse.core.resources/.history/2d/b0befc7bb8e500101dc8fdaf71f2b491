@@ -1,0 +1,11 @@
+package Base;
+
+public abstract class User {
+	private String role ;
+	
+	
+	public String getrole(){
+		return role ;
+	}
+	
+}

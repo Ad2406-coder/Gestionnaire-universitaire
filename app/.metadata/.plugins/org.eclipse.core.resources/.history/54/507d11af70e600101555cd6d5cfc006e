@@ -1,0 +1,151 @@
+package controleurs;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import java.util.ArrayList;
+import Appli.main;
+import Base.Etudiant;
+
+public class GroupesController {
+
+    @FXML private TableView<Etudiant> tableEtudiant;
+    @FXML private TableColumn<Etudiant, String> colNom;
+    @FXML private TableColumn<Etudiant, String> colPrenom;
+    @FXML private TableColumn<Etudiant, String> colGenre;
+    @FXML private TableColumn<Etudiant, String> colBac;
+    @FXML private TableColumn<Etudiant, String> colMail;
+    @FXML private TableColumn<Etudiant, String> colGroupe;
+    
+    @FXML private ComboBox<String> groupeCombo;
+    @FXML private Label lblCompteur;
+    @FXML private NavBarController navBarController;
+
+    private ObservableList<Etudiant> tousLesEtudiants = FXCollections.observableArrayList();
+    
+    @FXML
+    public void initialize() {    
+        
+        // --- 1. Remplissage de la ComboBox (UNIQUEMENT les groupes de l'élève) ---
+        Etudiant cUser = (Etudiant)main.getCurrentUser();
+        ArrayList<String> options = new ArrayList<>();
+        
+        // On n'ajoute PAS "Tous" ici car tu veux une page spécifique pour ça plus tard.
+
+        if(cUser != null && cUser.getGroup() != null) {
+            // Ajout du TD de l'utilisateur s'il existe
+            if(cUser.getGroup().issetGroupTD()){
+                String nomTD = cUser.getGroup().getGroupTD().getNomGroupTD();
+                if(!options.contains(nomTD)) options.add(nomTD);
+            }
+            // Ajout du TP de l'utilisateur s'il existe
+            if(cUser.getGroup().issetGroupTP()){
+                String nomTP = cUser.getGroup().getGroupTP().getNomGroupTP();
+                if(!options.contains(nomTP)) options.add(nomTP);
+            }
+        }
+        
+        groupeCombo.getItems().setAll(options);
+        
+        // Gestion de la sélection par défaut
+        if (options.isEmpty()) {
+            groupeCombo.setPromptText("Aucun groupe assigné");
+        } else {
+            groupeCombo.setValue(options.get(0)); // Sélectionne le premier groupe (ex: le TD)
+        }
+        
+        // --- 2. Correction des Noms de Variables (INDISPENSABLE) ---
+        // Il faut utiliser "nomEtu" et pas "nom" car c'est défini ainsi dans Etudiant.java
+        colNom.setCellValueFactory(new PropertyValueFactory<>("nom"));
+        colPrenom.setCellValueFactory(new PropertyValueFactory<>("prenom"));
+        colGenre.setCellValueFactory(new PropertyValueFactory<>("genreEtu"));
+        colMail.setCellValueFactory(new PropertyValueFactory<>("mailProEtu"));
+        
+        // --- 3. Colonne Bac ---
+        colBac.setCellValueFactory(cellData -> {
+            if (cellData.getValue() != null && cellData.getValue().getBac() != null) {
+                return new SimpleStringProperty(cellData.getValue().getBac().getNomBac());
+            }
+            return new SimpleStringProperty("-");
+        });
+
+        colGroupe.setCellValueFactory(cellData -> {
+            Etudiant etu = cellData.getValue();
+            String selection = groupeCombo.getValue();
+            
+            if (etu == null || etu.getGroup() == null || selection == null) {
+                return new SimpleStringProperty("-");
+            }
+
+            // Si le nom sélectionné correspond au TD de l'étudiant
+            if (etu.getGroup().issetGroupTD() && selection.equals(etu.getGroup().getGroupTD().getNomGroupTD())) {
+                return new SimpleStringProperty(etu.getGroup().getGroupTD().getNomGroupTD());
+            } 
+            // Si le nom sélectionné correspond au TP de l'étudiant
+            if (etu.getGroup().issetGroupTP() && selection.equals(etu.getGroup().getGroupTP().getNomGroupTP())) {
+                return new SimpleStringProperty(etu.getGroup().getGroupTP().getNomGroupTP());
+            }
+
+            return new SimpleStringProperty("-");
+        });
+
+        chargerDonnees();
+        groupeCombo.setOnAction(e -> {
+            appliquerFiltre();
+            tableEtudiant.refresh(); 
+        });
+        
+        if (!options.isEmpty()) {
+            appliquerFiltre();
+        }
+        
+       navBarController.updateNav(2);
+    }
+
+    private void chargerDonnees() {
+        tousLesEtudiants.clear();
+        // Sécurité sur la liste statique
+        if (Etudiant.ListEtu != null) {
+            for (int i = 0; i < Etudiant.ListEtu.length(); i++) {
+                Etudiant e = Etudiant.ListEtu.get(i);
+                if (e != null) { // On n'ajoute que les objets non nuls
+                    tousLesEtudiants.add(e);
+                }
+            }
+        }
+    }
+
+    private void appliquerFiltre() {
+        String selection = groupeCombo.getValue();
+        
+        // Si rien n'est sélectionné (ou pas de groupe), on vide le tableau pour ne pas afficher toute la promo
+        if (selection == null || selection.isEmpty()) {
+            tableEtudiant.setItems(FXCollections.observableArrayList());
+            lblCompteur.setText("Aucun groupe sélectionné");
+            return;
+        }
+        
+        ObservableList<Etudiant> filtres = FXCollections.observableArrayList();
+
+        for (Etudiant e : tousLesEtudiants) {
+            if (e == null || e.getGroup() == null) continue;
+
+            // On garde l'étudiant si son TD OU son TP correspond à ce qu'on a sélectionné
+            boolean matchTD = e.getGroup().issetGroupTD() && 
+                              e.getGroup().getGroupTD().getNomGroupTD().equals(selection);
+                              
+            boolean matchTP = e.getGroup().issetGroupTP() && 
+                              e.getGroup().getGroupTP().getNomGroupTP().equals(selection);
+            
+            if (matchTD || matchTP) {
+                filtres.add(e);
+            }
+        }
+        
+        tableEtudiant.setItems(filtres);
+        lblCompteur.setText("Nombre d'étudiants : " + filtres.size());
+    }
+}

@@ -1,0 +1,176 @@
+package controleurs;
+
+import Base.*;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
+import javafx.stage.FileChooser;
+import java.io.File;
+import java.io.PrintWriter;
+import java.time.ZoneId;
+import java.util.Date;
+import java.util.ArrayList;
+
+public class SondageController {
+
+    // Éléments FXML pour la Création
+    @FXML private TextField txtNomSondage;
+    @FXML private ComboBox<Promotion> comboPromo;
+    @FXML private DatePicker dateDebut, dateFin;
+    @FXML private ListView<String> listQuestionsTemporaires;
+    
+    // Éléments FXML pour les Résultats
+    @FXML private TableView<Sondage> tableSondages;
+    @FXML private TableColumn<Sondage, String> colNom, colPromo, colStatus;
+
+    // Liste locale pour stocker les questions avant la création finale
+    private ObservableList<String> questionsEnAttente = FXCollections.observableArrayList();
+
+    @FXML
+    public void initialize() {
+        // Initialisation de la partie Création
+        comboPromo.setItems(FXCollections.observableArrayList(Promotion.ListPromo));
+        listQuestionsTemporaires.setItems(questionsEnAttente);
+        
+        // Initialisation du Tableau des résultats
+        colNom.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().getNomSondage()));
+        colPromo.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().getPromo().getNomPromo()));
+        colStatus.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(
+            cell.getValue().isEnCours() ? "Actif" : "Terminé"
+        ));
+        
+        actualiserTableau();
+    }
+
+    private void actualiserTableau() {
+        // On récupère la liste statique depuis la classe Sondage
+        tableSondages.setItems(FXCollections.observableArrayList(Sondage.Sondages));
+    }
+
+    @FXML
+    private void ajouterQuestionALaListe() {
+        TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle("Nouvelle Question");
+        dialog.setHeaderText("Ajouter une question au sondage");
+        dialog.setContentText("Libellé de la question :");
+
+        dialog.showAndWait().ifPresent(texte -> {
+            if (!texte.trim().isEmpty()) {
+                questionsEnAttente.add(texte);
+            }
+        });
+    }
+
+    @FXML
+    private void creerSondage() {
+        if (txtNomSondage.getText().isEmpty() || comboPromo.getValue() == null || questionsEnAttente.isEmpty()) {
+            System.out.println("Formulaire incomplet (nom, promo ou questions manquants)");
+            return;
+        }
+
+        try {
+            String nom = txtNomSondage.getText();
+            Promotion p = comboPromo.getValue();
+            Date debut = Date.from(dateDebut.getValue().atStartOfDay(ZoneId.systemDefault()).toInstant());
+            Date fin = Date.from(dateFin.getValue().atStartOfDay(ZoneId.systemDefault()).toInstant());
+
+            // 1. Création de l'objet Sondage (s'ajoute auto à Sondage.Sondages)
+            Sondage nouveauSondage = new Sondage(Sondage.Sondages.size() + 1, nom, true, p, debut, fin);
+            
+            // 2. Création des objets Question et liaison au sondage
+            for (String qTexte : questionsEnAttente) {
+                Question q = new Question(Question.ListQuestion.size() + 1, qTexte);
+                nouveauSondage.addQuestion(q);
+            }
+
+            // Réinitialisation de l'interface
+            questionsEnAttente.clear();
+            txtNomSondage.clear();
+            dateDebut.setValue(null);
+            dateFin.setValue(null);
+            actualiserTableau();
+            
+            System.out.println("Sondage '" + nom + "' créé avec succès.");
+        } catch (Exception e) {
+            System.err.println("Erreur lors de la conversion des dates.");
+        }
+    }
+
+    @FXML
+    private void ouvrirDetailReponses() {
+        Sondage selection = tableSondages.getSelectionModel().getSelectedItem();
+        if (selection == null) return;
+
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle("Réponses détaillées : " + selection.getNomSondage());
+        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        dialog.getDialogPane().setPrefSize(600, 500);
+
+        VBox layout = new VBox(10);
+        layout.setPadding(new Insets(15));
+
+        // On parcourt toutes les réponses globales pour trouver celles du sondage choisi
+        boolean aDesReponses = false;
+        for (Repond r : Repond.ListRepond) {
+            if (r.getSondage().equals(selection)) {
+                aDesReponses = true;
+                VBox bloc = new VBox(5);
+                bloc.setStyle("-fx-background-color: #eeeeee; -fx-padding: 10; -fx-border-color: #cccccc; -fx-border-radius: 5;");
+                
+                Label lblEtu = new Label("Étudiant : " + r.getEtudiant().getNomComplet());
+                lblEtu.setStyle("-fx-font-weight: bold;");
+                
+                // Ici on affiche le texte de la réponse stocké dans l'objet Repond
+                Label lblRep = new Label("Réponse donnée : " + r.getreponseDonnee());
+                lblRep.setWrapText(true);
+                
+                bloc.getChildren().addAll(lblEtu, lblRep);
+                layout.getChildren().add(bloc);
+            }
+        }
+
+        if (!aDesReponses) {
+            layout.getChildren().add(new Label("Aucune réponse pour ce sondage pour le moment."));
+        }
+
+        dialog.getDialogPane().setContent(new ScrollPane(layout));
+        dialog.showAndWait();
+    }
+
+    @FXML
+    private void exporterCSV() {
+        Sondage selection = tableSondages.getSelectionModel().getSelectedItem();
+        if (selection == null) return;
+
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Exporter les résultats");
+        fileChooser.setInitialFileName("Resultats_" + selection.getNomSondage().replace(" ", "_") + ".csv");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV Files", "*.csv"));
+        
+        File file = fileChooser.showSaveDialog(tableSondages.getScene().getWindow());
+        
+        if (file != null) {
+            try (PrintWriter writer = new PrintWriter(file)) {
+                // En-tête du fichier CSV
+                writer.println("Etudiant;Promotion;Sondage;Reponse");
+                
+                for (Repond r : Repond.ListRepond) {
+                    if (r.getSondage().equals(selection)) {
+                        writer.println(
+                            r.getEtudiant().getNomComplet() + ";" + 
+                            selection.getPromo().getNomPromo() + ";" + 
+                            selection.getNomSondage() + ";" + 
+                            r.getreponseDonnee()
+                        );
+                    }
+                }
+                System.out.println("Fichier CSV généré.");
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+}

@@ -1,0 +1,42 @@
+package Appli;
+
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.layout.BorderPane;
+import javafx.stage.Stage;
+import controleurs.MainController;
+
+public class main extends Application {
+    private static Stage primaryStage;
+    private static MainController mainController;
+    
+    @Override
+    public void start(Stage primaryStage) throws Exception {
+        // Charger MainLayout.fxml
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/Vue/MainLayout.fxml"));
+        BorderPane root = loader.load();
+        
+        // Récupérer le contrôleur principal
+        mainController = loader.getController();
+        
+        // Charger la page login par défaut
+        mainController.chargerPage("Login.fxml");
+        
+        // Configurer la fenêtre
+        primaryStage.setScene(new Scene(root, 1200, 700));
+        primaryStage.setTitle("Application de Gestion Universitaire");
+        primaryStage.setMinWidth(900);
+        primaryStage.setMinHeight(600);
+        
+        primaryStage.show();
+    }
+    
+    public static MainController getMainController() {
+        return mainController;
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}

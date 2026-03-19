@@ -1,0 +1,50 @@
+package controleurs;
+
+import Base.*;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+
+public class GestionEnseignantController {
+
+    @FXML private TableView<Enseignant> tableEnseignants;
+    @FXML private TableColumn<Enseignant, String> colNom, colPrenom, colGenre, colMatiere, colRole;
+    @FXML private NavBarController navBarController;
+
+    @FXML
+    public void initialize() {
+        // 1. Liaison des colonnes avec les attributs de la classe Enseignant
+        colNom.setCellValueFactory(new PropertyValueFactory<>("nom")); 
+        colPrenom.setCellValueFactory(new PropertyValueFactory<>("prenom"));
+        colGenre.setCellValueFactory(new PropertyValueFactory<>("genreEnsei"));
+        colRole.setCellValueFactory(new PropertyValueFactory<>("role"));
+        
+        // 2. Configuration de la colonne Matière (pour joindre la liste des matières en texte)
+        colMatiere.setCellFactory(column -> new TableCell<Enseignant, String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || getTableRow() == null || getTableRow().getItem() == null) {
+                    setText(null);
+                } else {
+                    Enseignant ens = getTableRow().getItem();
+                    // On affiche toutes les matières de l'enseignant séparées par une virgule
+                    if (ens.getToutesLesMatieres() != null) {
+                        setText(String.join(", ", ens.getToutesLesMatieres()));
+                    } else {
+                        setText("");
+                    }
+                }
+            }
+        });
+
+        // 3. Chargement de la liste complète sans aucun filtre
+        ObservableList<Enseignant> list = FXCollections.observableArrayList(Enseignant.ListEnseignant);
+        tableEnseignants.setItems(list);
+        
+        // Mise à jour de la barre de navigation si elle existe
+        if(navBarController != null) navBarController.updateNav(5); 
+    }
+}

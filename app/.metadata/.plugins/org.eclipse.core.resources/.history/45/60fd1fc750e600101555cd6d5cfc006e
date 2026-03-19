@@ -1,0 +1,116 @@
+package controleurs;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import java.util.HashSet;
+import java.util.Set;
+import Appli.main;
+import Base.*;
+
+public class EnsembleEnseignantController {
+
+    @FXML private Label lblTotalEtudiants, lblTotalGroupes, lblTotalPromos;
+    @FXML private TableView<Etudiant> tableEtudiants;
+    @FXML private TableColumn<Etudiant, String> colNom, colPrenom, colMail, colGroupe, colMoyenne;
+    @FXML private ComboBox<String> comboPromo, comboGroupe;
+
+    private ObservableList<Etudiant> listeBase = FXCollections.observableArrayList();
+
+    @FXML
+    public void initialize() {
+        // 1. Liaison des colonnes
+        colNom.setCellValueFactory(new PropertyValueFactory<>("nomEtu"));
+        colPrenom.setCellValueFactory(new PropertyValueFactory<>("prenomEtu"));
+        colMail.setCellValueFactory(new PropertyValueFactory<>("mailProEtu"));
+        
+        colGroupe.setCellValueFactory(cellData -> {
+            Etudiant e = cellData.getValue();
+            if (e == null || e.getGroup() == null) return new SimpleStringProperty("-");
+            String td = e.getGroup().issetGroupTD() ? e.getGroup().getGroupTD().getNomGroupTD() : "";
+            String tp = e.getGroup().issetGroupTP() ? e.getGroup().getGroupTP().getNomGroupTP() : "";
+            return new SimpleStringProperty(td + (td.isEmpty() || tp.isEmpty() ? "" : " / ") + tp);
+        });
+
+        // Colonne Moyenne avec couleur dynamique
+        colMoyenne.setCellValueFactory(cellData -> {
+            double note = cellData.getValue().GetMoyenneGenerale(); // Méthode à créer dans Etudiant
+            return new SimpleStringProperty(String.format("%.2f", note));
+        });
+
+        colMoyenne.setCellFactory(column -> new TableCell<Etudiant, String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    setText(item);
+                    double val = Double.parseDouble(item.replace(",", "."));
+                    if (val < 10.0) setStyle("-fx-text-fill: red; -fx-font-weight: bold;");
+                    else setStyle("-fx-text-fill: green;");
+                }
+            }
+        });
+
+        // 2. Chargement des données et des filtres
+        chargerDonnees();
+        
+        // 3. Événements
+        comboPromo.setOnAction(e -> appliquerFiltre());
+        comboGroupe.setOnAction(e -> appliquerFiltre());
+    }
+
+    private void chargerDonnees() {
+        Set<Etudiant> setEtus = new HashSet<>();
+        Set<String> promos = new HashSet<>();
+        Set<String> groupes = new HashSet<>();
+
+        if (Etudiant.ListEtu != null) {
+            for (int i = 0; i < Etudiant.ListEtu.length(); i++) {
+                Etudiant e = Etudiant.ListEtu.get(i);
+                if (e != null) {
+                    setEtus.add(e);
+                    if(e.getPromotion() != null) promos.add(e.getPromotion().getPromotion());
+                    if(e.getGroup().issetGroupTD()) groupes.add(e.getGroup().getGroupTD().getNomGroupTD());
+                    if(e.getGroup().issetGroupTP()) groupes.add(e.getGroup().getGroupTP().getNomGroupTP());
+                }
+            }
+        }
+        
+        listeBase.setAll(setEtus);
+        tableEtudiants.setItems(listeBase);
+        
+        comboPromo.setItems(FXCollections.observableArrayList(promos));
+        comboGroupe.setItems(FXCollections.observableArrayList(groupes));
+
+        lblTotalEtudiants.setText(String.valueOf(setEtus.size()));
+        lblTotalGroupes.setText(String.valueOf(groupes.size()));
+        lblTotalPromos.setText(String.valueOf(promos.size()));
+    }
+
+    private void appliquerFiltre() {
+        String p = comboPromo.getValue();
+        String g = comboGroupe.getValue();
+
+        ObservableList<Etudiant> filtree = listeBase.filtered(e -> {
+            boolean okP = (p == null || (e.getPromotion() != null && e.getPromotion().getPromotion().equals(p)));
+            boolean okG = (g == null || 
+                          (e.getGroup().issetGroupTD() && e.getGroup().getGroupTD().getNomGroupTD().equals(g)) ||
+                          (e.getGroup().issetGroupTP() && e.getGroup().getGroupTP().getNomGroupTP().equals(g)));
+            return okP && okG;
+        });
+        tableEtudiants.setItems(filtree);
+    }
+
+    @FXML
+    private void reinitialiserFiltres() {
+        comboPromo.setValue(null);
+        comboGroupe.setValue(null);
+        tableEtudiants.setItems(listeBase);
+    }
+}

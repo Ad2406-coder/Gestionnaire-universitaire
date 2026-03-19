@@ -1,0 +1,110 @@
+package controleurs;
+
+import Base.*;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
+import javafx.collections.FXCollections;
+import javafx.stage.FileChooser;
+import java.io.File;
+import java.io.PrintWriter;
+import java.time.ZoneId;
+import java.util.Date;
+
+public class SondageController {
+
+    @FXML private TextField txtNomSondage;
+    @FXML private ComboBox<Promotion> comboPromo;
+    @FXML private DatePicker dateDebut, dateFin;
+    
+    @FXML private TableView<Sondage> tableSondages;
+    @FXML private TableColumn<Sondage, String> colNom, colPromo, colStatus;
+
+    @FXML
+    public void initialize() {
+        // Remplir la combo avec les promos existantes
+        comboPromo.setItems(FXCollections.observableArrayList(Promotion.ListPromo));
+        
+        // Configurer le tableau des résultats
+        colNom.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().getNomSondage()));
+        colPromo.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().getPromo().getNomPromo()));
+        colStatus.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().isEnCours() ? "Actif" : "Fini"));
+        
+        actualiserTableau();
+    }
+
+    private void actualiserTableau() {
+        tableSondages.setItems(FXCollections.observableArrayList(Sondage.Sondages));
+    }
+
+    @FXML
+    private void creerSondage() {
+        try {
+            String nom = txtNomSondage.getText();
+            Promotion p = comboPromo.getValue();
+            Date debut = Date.from(dateDebut.getValue().atStartOfDay(ZoneId.systemDefault()).toInstant());
+            Date fin = Date.from(dateFin.getValue().atStartOfDay(ZoneId.systemDefault()).toInstant());
+
+            // Utilise le constructeur de ta classe Sondage.java
+            new Sondage(Sondage.Sondages.size() + 1, nom, true, p, debut, fin);
+            
+            actualiserTableau();
+            txtNomSondage.clear();
+            System.out.println("Sondage créé !");
+        } catch (Exception e) {
+            System.err.println("Erreur de saisie");
+        }
+    }
+
+    @FXML
+    private void ouvrirDetailReponses() {
+        Sondage selection = tableSondages.getSelectionModel().getSelectedItem();
+        if (selection == null) return;
+
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle("Réponses pour : " + selection.getNomSondage());
+        dialog.getDialogPane().setPrefSize(500, 400);
+        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+
+        VBox layout = new VBox(10);
+        for (Repond r : Repond.ListRepond) { // Parcourt ta classe Repond
+            if (r.getSondage().equals(selection)) {
+                // On affiche le nom de l'étudiant via Etudiant.java
+                layout.getChildren().add(new Label(r.getEtudiant().getNomComplet() + " a répondu présent."));
+            }
+        }
+        
+        dialog.getDialogPane().setContent(new ScrollPane(layout));
+        dialog.showAndWait();
+    }
+
+    @FXML
+    private void exporterCSV() {
+        Sondage selection = tableSondages.getSelectionModel().getSelectedItem();
+        if (selection == null) return;
+
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Enregistrer l'export");
+        fileChooser.setInitialFileName("export_" + selection.getNomSondage() + ".csv");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Fichiers CSV", "*.csv"));
+        
+        File file = fileChooser.showSaveDialog(tableSondages.getScene().getWindow());
+        
+        if (file != null) {
+            try (PrintWriter writer = new PrintWriter(file)) {
+                writer.println("Etudiant;Promotion;Sondage"); // En-tête
+                
+                for (Repond r : Repond.ListRepond) {
+                    if (r.getSondage().equals(selection)) {
+                        writer.println(r.getEtudiant().getNomComplet() + ";" + 
+                                       selection.getPromo().getNomPromo() + ";" + 
+                                       selection.getNomSondage());
+                    }
+                }
+                System.out.println("Export réussi !");
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+}

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.*?>
+
+<VBox spacing="20" style="-fx-background-color: #f0f3f6;" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controleurs.ResponsableController">
+    <padding>
+        <Insets top="25" right="25" bottom="25" left="25"/>
+    </padding>
+
+    <children>
+        <Label text="Tableau de Bord Responsable" style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+
+        <HBox spacing="20" alignment="CENTER">
+            <VBox alignment="CENTER" prefWidth="220" prefHeight="100" style="-fx-background-color: white; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);">
+                <Label text="Total Étudiants" style="-fx-text-fill: #7f8c8d; -fx-font-weight: bold;"/>
+                <Label fx:id="lblTotalEtudiants" text="0" style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #3498db;"/>
+            </VBox>
+            
+            <VBox alignment="CENTER" prefWidth="220" prefHeight="100" style="-fx-background-color: white; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);">
+                <Label text="Sondages en cours" style="-fx-text-fill: #7f8c8d; -fx-font-weight: bold;"/>
+                <Label fx:id="lblSondagesCours" text="0" style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #9b59b6;"/>
+            </VBox>
+
+            <VBox alignment="CENTER" prefWidth="220" prefHeight="100" style="-fx-background-color: white; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);">
+                <Label text="Groupes non-publiés" style="-fx-text-fill: #e67e22; -fx-font-weight: bold;"/>
+                <Label fx:id="lblGroupesNonPublies" text="0" style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #e67e22;"/>
+            </VBox>
+
+            <VBox alignment="CENTER" prefWidth="220" prefHeight="100" style="-fx-background-color: white; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);">
+                <Label text="Groupes publiés" style="-fx-text-fill: #2ecc71; -fx-font-weight: bold;"/>
+                <Label fx:id="lblGroupesPublies" text="0" style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #2ecc71;"/>
+            </VBox>
+        </HBox>
+
+        <HBox spacing="20" VBox.vgrow="ALWAYS">
+            <VBox spacing="10" HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 10, 0, 0, 0);">
+                <Label text="Détails Sondages" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                <ListView fx:id="listSondages" VBox.vgrow="ALWAYS" style="-fx-background-insets: 0; -fx-padding: 5;"/>
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Button text="Gérer les sondages" style="-fx-background-color: #3498db; -fx-text-fill: white;"/>
+                </HBox>
+            </VBox>
+
+            <VBox spacing="10" HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 10, 0, 0, 0);">
+                <Label text="Répartition par Promotion" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                <PieChart fx:id="chartPromos" labelsVisible="true" VBox.vgrow="ALWAYS" />
+            </VBox>
+        </HBox>
+    </children>
+</VBox>

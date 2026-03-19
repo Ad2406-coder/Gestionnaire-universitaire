@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import java.net.URL?>
+
+<VBox spacing="0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" 
+      fx:controller="controleurs.NotesEtudiantController" style="-fx-background-color: #fcfcfc;">
+    
+    <fx:include source="NavBar.fxml"/>
+
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent; -fx-background: #fcfcfc; -fx-border-color: transparent;">
+        <stylesheets>
+            <URL value="@style_scrollbar.css" />
+        </stylesheets>
+        
+        <content>
+            <VBox spacing="25" style="-fx-padding: 30;">
+                
+                <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: white; -fx-padding: 15; -fx-border-color: #dddddd; -fx-border-radius: 10; -fx-background-radius: 10;">
+                    <VBox spacing="5">
+                        <Label text="Sélectionner le semestre" style="-fx-text-fill: #666666; -fx-font-size: 12px;" />
+                        <ComboBox fx:id="semestreCombo" prefWidth="150" style="-fx-background-radius: 5;" />
+                    </VBox>
+                    
+                    <Region HBox.hgrow="ALWAYS" />
+                    
+                    <Button fx:id="btnTriMatiere" text="Trier par Matière A-Z" onAction="#handleSortMatiere"
+                            style="-fx-background-color: white; -fx-border-color: #a50044; -fx-text-fill: #a50044; -fx-border-radius: 5; -fx-cursor: hand;" />
+                </HBox>
+
+                <HBox alignment="CENTER" style="-fx-background-color: #a50044; -fx-padding: 20; -fx-background-radius: 10;">
+                    <VBox alignment="CENTER">
+                        <Label text="MOYENNE GÉNÉRALE DU SEMESTRE" textFill="WHITE" style="-fx-font-size: 12px; -fx-font-weight: bold;" />
+                        <Label fx:id="lblMoyenneGenerale" text="-- / 20" textFill="WHITE" style="-fx-font-size: 32px; -fx-font-weight: bold;" />
+                    </VBox>
+                </HBox>
+
+                <VBox fx:id="matiereContainer" spacing="15">
+                    </VBox>
+
+            </VBox>
+        </content>
+    </ScrollPane>
+</VBox>

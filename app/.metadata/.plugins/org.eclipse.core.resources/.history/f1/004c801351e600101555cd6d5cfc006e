@@ -1,0 +1,135 @@
+package controleurs;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.VBox;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import Base.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+
+public class EnsembleEnseignantController {
+
+    @FXML private Label lblTotalEtudiants, lblTotalGroupes, lblMoyenneGroupe, lblMoyenneGlobale;
+    @FXML private TableView<Etudiant> tableEtudiants;
+    @FXML private TableColumn<Etudiant, String> colNom, colPrenom, colGroupe, colMoyenne;
+    @FXML private ComboBox<String> comboPromo, comboGroupe;
+
+    // Éléments du cadre de détails
+    @FXML private VBox detailPane, vboxNotes, vboxCovoit;
+    @FXML private Label detNomComplet, detInfoBase, detMail, detBac, detApprentissage;
+
+    private ObservableList<Etudiant> masterData = FXCollections.observableArrayList();
+
+    @FXML
+    public void initialize() {
+        configurerTableau();
+        chargerDonnees();
+
+        // ÉCOUTEUR DE SÉLECTION : Affiche les détails quand on clique sur une ligne
+        tableEtudiants.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
+            if (newSelection != null) {
+                afficherDetails(newSelection);
+            }
+        });
+
+        comboPromo.setOnAction(e -> appliquerFiltre());
+        comboGroupe.setOnAction(e -> appliquerFiltre());
+    }
+
+    private void configurerTableau() {
+        colNom.setCellValueFactory(new PropertyValueFactory<>("nomEtu"));
+        colPrenom.setCellValueFactory(new PropertyValueFactory<>("prenomEtu"));
+        colGroupe.setCellValueFactory(cellData -> {
+            Group g = cellData.getValue().getGroup();
+            if (g == null) return new SimpleStringProperty("-");
+            return new SimpleStringProperty(g.issetGroupTD() ? g.getGroupTD().getNomGroupTD() : "");
+        });
+        colMoyenne.setCellValueFactory(cellData -> 
+            new SimpleStringProperty(String.format("%.2f", cellData.getValue().GetMoyenneGenerale()))
+        );
+    }
+
+    private void afficherDetails(Etudiant e) {
+        detailPane.setVisible(true);
+        detNomComplet.setText(e.getNomComplet().toUpperCase());
+        detInfoBase.setText(e.getPromotion().getNomPromo() + " | " + e.getParcour().getNomParcour());
+        detMail.setText("📧 Pro: " + e.getmailpro() + " | 🏠 " + e.getaddr());
+        detBac.setText("🎓 Bac: " + e.getBac().getNomBac());
+        detApprentissage.setVisible(e.getApprentissage());
+
+        // Nettoyage et remplissage des notes
+        vboxNotes.getChildren().clear();
+        vboxNotes.getChildren().add(new Label("Moyennes par matière :"));
+        
+        // Utilisation de la logique de ta classe Etudiant
+        // On simule une liste de matières pour l'exemple
+        for (Matiere m : Matiere.toutesMatieres) {
+            Float moy = e.GetMoyenneMatiere(m);
+            if (moy != null) {
+                Label l = new Label(" • " + m.getNomMatiere() + " : " + String.format("%.2f", moy) + "/20");
+                if (moy < 10) l.setStyle("-fx-text-fill: red;");
+                vboxNotes.getChildren().add(l);
+            }
+        }
+
+        // Partenaires Covoit
+        vboxCovoit.getChildren().clear();
+        vboxCovoit.getChildren().add(new Label("Partenaires Covoit :"));
+        ArrayList<Etudiant> partenaires = e.getPartenairesCovoit();
+        if (partenaires.isEmpty()) {
+            vboxCovoit.getChildren().add(new Label(" Aucun partenaire"));
+        } else {
+            for (Etudiant p : partenaires) {
+                vboxCovoit.getChildren().add(new Label(" 🚗 " + p.getNomComplet()));
+            }
+        }
+    }
+
+    private void chargerDonnees() {
+        Set<String> promos = new HashSet<>();
+        Set<String> groupes = new HashSet<>();
+        ArrayList<Etudiant> temp = new ArrayList<>();
+
+        // Utilisation de ton tree.List
+        for (int i = 0; i < Etudiant.ListEtu.length(); i++) {
+            Etudiant e = Etudiant.ListEtu.get(i);
+            if (e != null) {
+                temp.add(e);
+                promos.add(e.getPromotion().getNomPromo());
+                if(e.getGroup() != null && e.getGroup().issetGroupTD()) 
+                    groupes.add(e.getGroup().getGroupTD().getNomGroupTD());
+            }
+        }
+        masterData.setAll(temp);
+        tableEtudiants.setItems(masterData);
+        comboPromo.setItems(FXCollections.observableArrayList(promos).sorted());
+        comboGroupe.setItems(FXCollections.observableArrayList(groupes).sorted());
+        
+        lblTotalEtudiants.setText(String.valueOf(masterData.size()));
+    }
+
+    private void appliquerFiltre() {
+        String p = comboPromo.getValue();
+        String g = comboGroupe.getValue();
+
+        ObservableList<Etudiant> filtered = masterData.filtered(e -> {
+            boolean matchP = (p == null || e.getPromotion().getNomPromo().equals(p));
+            boolean matchG = (g == null || (e.getGroup() != null && e.getGroup().issetGroupTD() && e.getGroup().getGroupTD().getNomGroupTD().equals(g)));
+            return matchP && matchG;
+        });
+        tableEtudiants.setItems(filtered);
+    }
+
+    @FXML
+    private void reinitialiserFiltres() {
+        comboPromo.setValue(null);
+        comboGroupe.setValue(null);
+        tableEtudiants.setItems(masterData);
+        detailPane.setVisible(false);
+    }
+}

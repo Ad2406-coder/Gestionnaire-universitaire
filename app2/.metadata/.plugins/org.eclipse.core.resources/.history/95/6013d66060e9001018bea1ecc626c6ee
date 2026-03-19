@@ -1,0 +1,159 @@
+package controleurs;
+
+import Base.*;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import java.util.ArrayList;
+import java.util.stream.Collectors;
+
+public class GestionEnseignantController {
+
+    @FXML private ComboBox<Promotion> comboPromo;
+    @FXML private ComboBox<IGroup> comboGroupe; // IGroup permet de gérer GroupTD et GroupTP
+    @FXML private TableView<Enseignant> tableEnseignants;
+    @FXML private TableColumn<Enseignant, String> colNom, colPrenom, colGenre, colMatiere, colRole;
+    @FXML private NavBarController navBarController;
+
+    private ObservableList<Enseignant> allEnseignants = FXCollections.observableArrayList();
+
+    @FXML
+    public void initialize() {
+        // --- 1. Configuration des colonnes ---
+        colNom.setCellValueFactory(new PropertyValueFactory<>("nom")); 
+        colPrenom.setCellValueFactory(new PropertyValueFactory<>("prenom"));
+        colGenre.setCellValueFactory(new PropertyValueFactory<>("genreEnsei"));
+        colRole.setCellValueFactory(new PropertyValueFactory<>("role"));
+        
+        // --- 2. Logique pour la colonne Matière ---
+        colMatiere.setCellFactory(column -> new TableCell<Enseignant, String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || getTableRow() == null || getTableRow().getItem() == null) {
+                    setText(null);
+                } else {
+                    Enseignant ens = getTableRow().getItem();
+                    IGroup gSel = comboGroupe.getValue();
+                    
+                    if (gSel != null) {
+                        // Cas 1 : Un groupe est sélectionné
+                        // Ta méthode retourne déjà un String (ex: "Java , SQL , ")
+                        setText(ens.getMatierePourGroupe(gSel));
+                    } else {
+                        // Cas 2 : Pas de filtre groupe -> on affiche tout
+                        // Ta méthode retourne une ArrayList<String>, on doit la joindre
+                        setText(String.join(", ", ens.getToutesLesMatieres()));
+                    }
+                }
+            }
+        });
+
+        // --- 3. Chargement initial des données ---
+        comboPromo.setItems(FXCollections.observableArrayList(Promotion.ListPromo));
+        
+        // On charge la liste statique dans l'ObservableList
+        allEnseignants = FXCollections.observableArrayList(Enseignant.ListEnseignant);
+        tableEnseignants.setItems(allEnseignants);
+        
+        navBarController.updateNav(5); 
+    }
+
+    @FXML
+    private void handlePromoSelection() {
+        Promotion selectedPromo = comboPromo.getValue();
+        
+        // 1. On vide le combo des groupes
+        comboGroupe.setValue(null);
+        comboGroupe.getItems().clear();
+
+        if (selectedPromo != null) {
+            ArrayList<IGroup> groupesFiltres = new ArrayList<>();
+
+            // 2. On parcourt la liste statique de la classe Group
+            for (Group g : Group.ListGroup2) {
+                // On vérifie si le groupe appartient à la promotion sélectionnée
+                if (g.getPromo() != null && g.getPromo().equals(selectedPromo)) {
+                    
+                    // 3. On ajoute le TD et le TP s'ils existent
+                    if (g.getGroupTD() != null) {
+                        groupesFiltres.add(g.getGroupTD());
+                    }
+                    if (g.getGroupTP() != null) {
+                        groupesFiltres.add(g.getGroupTP());
+                    }
+                }
+            }
+            
+            // 4. On remplit le ComboBox avec les résultats
+            comboGroupe.setItems(FXCollections.observableArrayList(groupesFiltres));
+        }
+
+        // 5. On applique les filtres sur la TableView
+        appliquerFiltres();
+    }
+
+    @FXML
+    private void handleGroupeSelection() {
+        appliquerFiltres();
+        // Le refresh force la colonne "Matière" à se redessiner avec le nouveau groupe
+        tableEnseignants.refresh(); 
+    }
+
+    @FXML
+    private void resetFiltres() {
+        comboPromo.setValue(null);
+        comboGroupe.setValue(null);
+        comboGroupe.getItems().clear();
+        
+        // Remet la liste complète
+        tableEnseignants.setItems(allEnseignants);
+        tableEnseignants.refresh();
+    }
+    
+    private void appliquerFiltres() {
+        Promotion p = comboPromo.getValue();
+        IGroup g = comboGroupe.getValue();
+
+        ObservableList<Enseignant> filtered = allEnseignants.stream()
+            .filter(ens -> {
+                // FILTRE 1 : Si un GROUPE (TD ou TP) est sélectionné
+                if (g != null) {
+                    // On garde l'enseignant s'il a une matière assignée à ce groupe précis
+                    return !ens.getMatierePourGroupe(g).isEmpty();
+                }
+
+                // FILTRE 2 : Si une PROMO est sélectionnée (mais pas de groupe précis)
+                if (p != null) {
+                    // On parcourt les cours de l'enseignant
+                    for (AffectationEnseignant aff : ens.mesCours) {
+                        IGroup groupeDuCours = (aff.getGroupeTD() != null) ? aff.getGroupeTD() : aff.getGroupeTP();
+                        
+                        if (groupeDuCours != null) {
+                            // On cherche dans ta liste statique quel objet 'Group' contient ce TD ou TP
+                            for (Group dataGroup : Group.ListGroup2) {
+                                if ((dataGroup.getGroupTD() != null && dataGroup.getGroupTD().equals(groupeDuCours)) ||
+                                    (dataGroup.getGroupTP() != null && dataGroup.getGroupTP().equals(groupeDuCours))) {
+                                    
+                                    // Si le Group trouvé correspond à la promo sélectionnée, on garde l'enseignant
+                                    if (dataGroup.getPromo().equals(p)) {
+                                        return true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    return false; 
+                }
+
+                // Si aucun filtre, on affiche tout
+                return true;
+            })
+            .collect(Collectors.toCollection(FXCollections::observableArrayList));
+
+        tableEnseignants.setItems(filtered);
+        tableEnseignants.refresh(); 
+    }
+}

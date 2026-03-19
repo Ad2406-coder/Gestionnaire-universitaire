@@ -1,0 +1,128 @@
+package controleurs;
+
+import Base.*;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+
+public class GestionEnseignantController {
+
+    @FXML private TableView<Enseignant> tableEnseignants;
+    @FXML private TableColumn<Enseignant, String> colNom, colPrenom, colGenre, colMatiere, colRole;
+    @FXML private NavBarController navBarController;
+
+    @FXML
+    public void initialize() {
+        // 1. Liaison des colonnes avec les attributs de la classe Enseignant
+        colNom.setCellValueFactory(new PropertyValueFactory<>("nom")); 
+        colPrenom.setCellValueFactory(new PropertyValueFactory<>("prenom"));
+        colGenre.setCellValueFactory(new PropertyValueFactory<>("genreEnsei"));
+        colRole.setCellValueFactory(new PropertyValueFactory<>("role"));
+        
+        // 2. Configuration de la colonne Matière (pour joindre la liste des matières en texte)
+        colMatiere.setCellFactory(column -> new TableCell<Enseignant, String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || getTableRow() == null || getTableRow().getItem() == null) {
+                    setText(null);
+                } else {
+                    Enseignant ens = getTableRow().getItem();
+                    // On affiche toutes les matières de l'enseignant séparées par une virgule
+                    if (ens.getToutesLesMatieres() != null) {
+                        setText(String.join(", ", ens.getToutesLesMatieres()));
+                    } else {
+                        setText("");
+                    }
+                }
+            }
+        });
+
+        // 3. Chargement de la liste complète sans aucun filtre
+        ObservableList<Enseignant> list = FXCollections.observableArrayList(Enseignant.ListEnseignant);
+        tableEnseignants.setItems(list);
+        
+        // Mise à jour de la barre de navigation si elle existe
+        if(navBarController != null) navBarController.updateNav(5); 
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    @FXML
+    private void handleAjouterEnseignant() {
+        // Logique pour ouvrir une fenêtre d'ajout ou créer un objet test
+        System.out.println("Ouvrir formulaire ajout");
+        // Exemple : Enseignant nouvelEns = ...
+        // Enseignant.ListEnseignant.add(nouvelEns);
+        // rafraichirTable();
+    }
+
+    @FXML
+    private void handleModifierRole() {
+        Enseignant selected = tableEnseignants.getSelectionModel().getSelectedItem();
+        if (selected != null) {
+            List<String> roles = Arrays.asList("Titulaire", "Vacataire", "Intervenant Extérieur");
+            ChoiceDialog<String> dialog = new ChoiceDialog<>(selected.getRole(), roles);
+            dialog.setTitle("Modification du rôle");
+            dialog.setHeaderText("Modifier le rôle de " + selected.getNom());
+            dialog.setContentText("Choisir le nouveau rôle :");
+
+            dialog.showAndWait().ifPresent(nouveauRole -> {
+                selected.setRole(nouveauRole);
+                tableEnseignants.refresh();
+            });
+        } else {
+            alerteSelection();
+        }
+    }
+
+    @FXML
+    private void handleSupprimerEnseignant() {
+        Enseignant selected = tableEnseignants.getSelectionModel().getSelectedItem();
+        if (selected != null) {
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+            alert.setTitle("Confirmation de suppression");
+            alert.setHeaderText("Supprimer l'enseignant : " + selected.getPrenom() + " " + selected.getNom());
+            alert.setContentText("Êtes-vous sûr de vouloir supprimer cet enseignant ?");
+
+            if (alert.showAndWait().get() == ButtonType.OK) {
+                Enseignant.ListEnseignant.remove(selected);
+                tableEnseignants.getItems().remove(selected);
+            }
+        } else {
+            alerteSelection();
+        }
+    }
+
+    private void alerteSelection() {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Aucune sélection");
+        alert.setHeaderText(null);
+        alert.setContentText("Veuillez sélectionner un enseignant dans le tableau.");
+        alert.showAndWait();
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+}

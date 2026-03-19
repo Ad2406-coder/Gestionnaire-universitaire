@@ -1,0 +1,17 @@
+package Base;
+
+public class Semestre {
+//////// Attributs 
+    int NumSemestre;
+    String NomSemestre;
+
+//////// Constructeur avec paramètres 
+    public Semestre(int NumSemestre, String NomSemestre) {
+        this.NumSemestre = NumSemestre;
+        this.NomSemestre = NomSemestre;
+    }
+
+//////// Getter / Setter
+
+//////// Fonction 
+}

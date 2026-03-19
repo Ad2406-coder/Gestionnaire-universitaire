@@ -1,0 +1,103 @@
+package Base;
+import java.util.ArrayList;
+
+public class Enseignant implements User {
+    private int numEnsei;
+    private String nomEnsei;
+    private String prenomEnsei;
+    private String genreEnsei;
+    private String mailProEnsei;
+    private String mailPersoEnsei;
+    private String addrEnsei;
+    private String role; // Défini par le constructeur
+    
+    // Listes d'objets pour les cours et matières
+    private ArrayList<Matiere> matiereEnsei = new ArrayList<>();
+    public ArrayList<AffectationEnseignant> mesCours = new ArrayList<>();
+
+    public Enseignant(int numEnsei, String nomEnsei, String prenomEnsei, String genreEnsei, 
+                      String mailProEnsei, String mailPersoEnsei, String addrEnsei, String role) {
+        this.numEnsei = numEnsei;
+        this.nomEnsei = nomEnsei;
+        this.prenomEnsei = prenomEnsei;
+        this.genreEnsei = genreEnsei;
+        this.mailProEnsei = mailProEnsei;
+        this.mailPersoEnsei = mailPersoEnsei;
+        this.addrEnsei = addrEnsei;
+   
+        role = role.trim().toUpperCase();
+        this.role = role;
+        switch (role) {
+            case "RESPONSABLE D’ANNÉE":
+                break;
+            case "RESPONSABLE SEMESTRE":
+                break;
+            case "RESPONSABLE DE FORMATION":
+                break;
+            case "RESPONSABLE DE FILIÈRE":
+                break;
+            default:
+                this.role = "ENSEIGNANT";
+                break;
+        }
+    }
+
+    // Getters / Setters
+    public int getNumEnsei() { return numEnsei; }
+    public String getNomEnsei() { return nomEnsei; }
+    public String getPrenomEnsei() { return prenomEnsei; }
+    public String getMailProEnsei() { return mailProEnsei; }
+
+    @Override
+    public String getRole() { return this.role; }
+    @Override
+    public String getNomComplet() { return prenomEnsei + " " + nomEnsei; }
+
+	@Override
+	public String getNom() {
+		return null;
+	}
+
+	@Override
+	public String getPrenom() {
+		return null;
+	}
+	public ArrayList<Matiere> getMatiereEnsei(){
+		return matiereEnsei;
+	}
+	public void addMatiere(Matiere m) {
+		if(!matiereEnsei.contains(m)) {
+			matiereEnsei.add(m);
+		}
+	}
+	public void ajouterCours(Matiere m, GroupTD td, GroupTP tp) {
+	    this.mesCours.add(new AffectationEnseignant(m, td, tp));
+	}
+	public String getToutesLesMatieres(Enseignant ens) {
+	    ArrayList<String> nomsMatieres = new ArrayList<>();
+	    // On parcourt la liste des affectations de l'enseignant
+	    for (AffectationEnseignant aff : ens.getListAffectations()) {
+	        if (aff.getMatiere() != null) {
+	            nomsMatieres.add(aff.getMatiere().getNomMatiere());
+	        }
+	    }
+	    return String.join(", ", nomsMatieres);
+	}
+
+	// 2. Pour afficher la matière spécifique au groupe sélectionné
+	public String getMatierePourGroupe(Enseignant ens, String nomGroupe) {
+	    if (nomGroupe == null || nomGroupe.isEmpty()) return "";
+
+	    for (AffectationEnseignant aff : ens.getListAffectations()) {
+	        // On vérifie si le groupe sélectionné correspond au TD ou au TP de l'affectation
+	        boolean matchTD = (aff.getGroupeTD() != null && aff.getGroupeTD().getNomGroupTD().equals(nomGroupe));
+	        boolean matchTP = (aff.getGroupeTP() != null && aff.getGroupeTP().getNomGroupTP().equals(nomGroupe));
+
+	        if (matchTD || matchTP) {
+	            return aff.getMatiere().getNomMatiere();
+	        }
+	    }
+	    return "Matière inconnue";
+	}
+	
+}

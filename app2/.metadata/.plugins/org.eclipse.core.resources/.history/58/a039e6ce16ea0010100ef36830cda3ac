@@ -1,0 +1,142 @@
+package controleurs;
+
+import java.util.Calendar;
+import java.util.Date;
+
+import Appli.main;
+import Base.Bac;
+import Base.Enseignant;
+import Base.Etudiant;
+import Base.Matiere;
+import Base.Parcour;
+import Base.Promotion;
+import Base.Question;
+import Base.Repond;
+import Base.ReponsePossibilite;
+import Base.Semestre;
+import Base.Sondage;
+import Base.User;
+import Base.mainAlgo;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+
+public class LoginController {
+    @FXML private TextField loginField;
+    @FXML private PasswordField passwordField;
+    @FXML private Label errorLabel;
+    
+
+    @FXML
+    private void handleLogin() {
+        String user = loginField.getText();
+        String pass = passwordField.getText();
+        
+
+        // test simple (temporaire)
+        if ("1".equals(user) && "1".equals(pass)) {
+            System.out.println("Connexion réussie");
+            MainController mainCtrl = Appli.main.getMainController();
+            //
+            gene();
+            main.setCurrentUser(Etudiant.ListEtu.get(1));
+            //
+            mainCtrl.setRole(main.getCurrentUser().getRole());
+            mainCtrl.chargerPage("VueEnsembleEtudiant.fxml");
+            mainCtrl.setLogoutButtonVisible(true);
+            
+        } else if("2".equals(user) && "2".equals(pass)){
+            System.out.println("Connexion réussie");
+            MainController mainCtrl = Appli.main.getMainController();
+            //
+            Enseignant Prof = (Enseignant)gene();
+            main.setCurrentUser(Prof);
+            //
+            mainCtrl.setRole(main.getCurrentUser().getRole());
+            mainCtrl.chargerPage("VueEnsembleEnseignant.fxml");
+            mainCtrl.setLogoutButtonVisible(true);
+        	
+        }
+        else if("3".equals(user) && "3".equals(pass)){
+            System.out.println("Connexion réussie");
+            MainController mainCtrl = Appli.main.getMainController();
+            //
+            Enseignant Prof = (Enseignant)gene();
+            main.setCurrentUser(Prof);
+            //
+            mainCtrl.setRole(main.getCurrentUser().getRole());
+            mainCtrl.chargerPage("VueEnsembleResponsable.fxml");
+            mainCtrl.setLogoutButtonVisible(true);
+        	
+        }
+        else {
+            errorLabel.setText("Identifiants incorrects");
+        }
+        
+        
+        
+        
+    }
+
+
+	public static User gene() {
+		Bac general = new Bac(0, "general") ;
+		Bac techno = new Bac(1, "technologique") ;
+		Bac pro = new Bac(2, "pro") ;
+
+		Semestre s1 = new Semestre(0,"s1");
+		Promotion Promotion2025 = new Promotion(0, s1, 2025);
+		Promotion Promotion2024 = new Promotion(1, s1, 2024);
+
+		Parcour A = new Parcour(1, "dev");
+		Parcour B = new Parcour(2, "reseau");
+		Parcour C = new Parcour(3, "DB");
+
+		Matiere maths = new Matiere(0 , "maths");
+		Matiere anglais = new Matiere(1 , "anglais");
+		Matiere physique = new Matiere(2 , "physique");
+		Matiere Francais = new Matiere(3 , "Francais");
+		Matiere DevelopementWeb = new Matiere(5 , "Developement web");
+		Matiere Cplus = new Matiere(6 , "C");
+		Matiere Csharp = new Matiere(7 , "C#");
+		Matiere Analyse = new Matiere(8 , "Analyse");
+		Matiere coo = new Matiere(9 , "conception orienter objet");
+		mainAlgo.CreationGroup(s1, general, techno, pro, Promotion2025, A, B, C, 20, 15, 60);
+		mainAlgo.CreationGroup(s1, general, techno, pro, Promotion2024, A, B, C, 20, 15, 60);
+		//mainAlgo.glouton1(Etudiant.ListEtu, 0);
+		//mainAlgo.glouton2(Etudiant.ListEtu, 1);
+		Enseignant Prof = new Enseignant(
+			    1,                        
+			    "Dupont",                 
+			    "Jean",                   
+			    "Homme",                  
+			    "jean.dupont@univ.fr",    
+			    "j.dupont@gmail.com",    
+			    "12 rue de la Paix, Paris", "RESPONSABLE DE FORMATION" 
+			);
+		Etudiant test = new Etudiant(500, "paul", "pierre", "Homme",
+              "mail", "mail", "rue",
+              general, Promotion2025, A);
+		Prof.addMatiere(DevelopementWeb);
+		Prof.addMatiere(Analyse);
+		Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.MONTH, -1);
+        Date debut = cal.getTime();
+        cal.add(Calendar.MONTH, 2);
+        Date fin = cal.getTime();
+        Sondage sondage1 = new Sondage(1, "Voeux Spécialités", true, Promotion2025, debut, fin);
+        Question q1 = new Question(1, "Quelle option choisissez-vous ?");
+        ReponsePossibilite rA = new ReponsePossibilite(1, "Développement Mobile");
+        ReponsePossibilite rB = new ReponsePossibilite(2, "Cybersécurité");
+        q1.addReponsePossibilite(rA);
+        q1.addReponsePossibilite(rB);
+        sondage1.addQuestion(q1);
+       Repond.ListRepond.add(new Repond(test, sondage1, q1, "Oui"));
+        
+		
+		return Prof;
+		
+	}
+    
+    
+    
+}

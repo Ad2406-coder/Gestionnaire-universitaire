@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<qualifiedTypeNameHistroy>
+    <fullyQualifiedTypeName name="javafx.fxml.FXMLLoader"/>
+    <fullyQualifiedTypeName name="Base.Note"/>
+    <fullyQualifiedTypeName name="Base.Repond"/>
+    <fullyQualifiedTypeName name="Base.Etudiant"/>
+    <fullyQualifiedTypeName name="java.time.LocalDate"/>
+    <fullyQualifiedTypeName name="Appli.main"/>
+    <fullyQualifiedTypeName name="Base.Group"/>
+</qualifiedTypeNameHistroy>

@@ -1,0 +1,174 @@
+package controleurs;
+
+import Base.*;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
+import javafx.stage.FileChooser;
+import java.io.File;
+import java.io.PrintWriter;
+import java.time.ZoneId;
+import java.util.Date;
+
+public class SondageController {
+
+    @FXML private TextField txtNomSondage;
+    @FXML private ComboBox<Promotion> comboPromo;
+    @FXML private DatePicker dateDebut, dateFin;
+    @FXML private ListView<String> listQuestionsTemporaires;
+    
+    @FXML private TableView<Sondage> tableSondages;
+    @FXML private TableColumn<Sondage, String> colNom, colPromo, colStatus;
+
+    private ObservableList<String> questionsEnAttente = FXCollections.observableArrayList();
+
+    @FXML
+    public void initialize() {
+        comboPromo.setItems(FXCollections.observableArrayList(Promotion.ListPromo));
+        listQuestionsTemporaires.setItems(questionsEnAttente);
+        
+        listQuestionsTemporaires.setCellFactory(lv -> new ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) setText(null);
+                else {
+                    String[] parts = item.split("\\|");
+                    String type = (parts.length > 1) ? " [QCM - " + parts[1].split(";").length + " choix]" : " [Réponse Libre]";
+                    setText(parts[0] + type);
+                }
+            }
+        });
+
+        colNom.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().getNomSondage()));
+        colPromo.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(cell.getValue().getPromo().getNomPromo()));
+        colStatus.setCellValueFactory(cell -> new javafx.beans.property.SimpleStringProperty(
+            cell.getValue().isEnCours() ? "Actif" : "Terminé"
+        ));
+        
+        actualiserTableau();
+    }
+
+    private void actualiserTableau() {
+        tableSondages.setItems(FXCollections.observableArrayList(Sondage.Sondages));
+    }
+
+    @FXML
+    private void ajouterQuestionALaListe() {
+        // 1. Demander l'intitulé de la question
+        TextInputDialog questDialog = new TextInputDialog();
+        questDialog.setTitle("Nouvelle Question");
+        questDialog.setHeaderText("Étape 1 : Libellé de la question");
+        questDialog.setContentText("Texte :");
+
+        questDialog.showAndWait().ifPresent(texte -> {
+            if (texte.trim().isEmpty()) return;
+
+            // 2. Demander les choix possibles
+            TextInputDialog choixDialog = new TextInputDialog();
+            choixDialog.setTitle("Réponses possibles");
+            choixDialog.setHeaderText("Étape 2 : Choix (Optionnel)");
+            choixDialog.setContentText("Entrez les choix séparés par ';' (ex: Oui;Non)\nLaissez vide pour une réponse libre :");
+            
+            choixDialog.showAndWait().ifPresent(choix -> {
+                String stockage = texte;
+                if (!choix.trim().isEmpty()) {
+                    stockage += "|" + choix; 
+                }
+                questionsEnAttente.add(stockage);
+            });
+        });
+    }
+
+    @FXML
+    private void creerSondage() {
+        if (txtNomSondage.getText().isEmpty() || comboPromo.getValue() == null || questionsEnAttente.isEmpty()) {
+            System.out.println("Formulaire incomplet");
+            return;
+        }
+
+        try {
+            String nom = txtNomSondage.getText();
+            Promotion p = comboPromo.getValue();
+            Date debut = Date.from(dateDebut.getValue().atStartOfDay(ZoneId.systemDefault()).toInstant());
+            Date fin = Date.from(dateFin.getValue().atStartOfDay(ZoneId.systemDefault()).toInstant());
+
+            Sondage nouveauSondage = new Sondage(Sondage.Sondages.size() + 1, nom, true, p, debut, fin);
+            
+            for (String qInfo : questionsEnAttente) {
+                String[] parts = qInfo.split("\\|");
+                Question q = new Question(Question.ListQuestion.size() + 1, parts[0]);
+                
+                // Si la question a des choix (format: Question|Choix1;Choix2)
+                if (parts.length > 1) {
+                    String[] choixPossibles = parts[1].split(";");
+                    for (int i = 0; i < choixPossibles.length; i++) {
+                        q.addReponsePossibilite(new ReponsePossibilite(i + 1, choixPossibles[i]));
+                    }
+                }
+                nouveauSondage.addQuestion(q);
+            }
+
+            questionsEnAttente.clear();
+            txtNomSondage.clear();
+            actualiserTableau();
+            
+        } catch (Exception e) {
+            System.err.println("Erreur de saisie/dates");
+        }
+    }
+
+    @FXML
+    private void ouvrirDetailReponses() {
+        Sondage selection = tableSondages.getSelectionModel().getSelectedItem();
+        if (selection == null) return;
+
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle("Réponses : " + selection.getNomSondage());
+        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        dialog.getDialogPane().setPrefSize(600, 500);
+
+        VBox layout = new VBox(10);
+        layout.setPadding(new Insets(15));
+
+        for (Repond r : Repond.ListRepond) {
+            if (r.getSondage().equals(selection)) {
+                VBox bloc = new VBox(5);
+                bloc.setStyle("-fx-background-color: #f8f9fa; -fx-padding: 10; -fx-border-color: #dee2e6; -fx-border-radius: 5;");
+                Label lblEtu = new Label("Étudiant : " + r.getEtudiant().getNomComplet());
+                lblEtu.setStyle("-fx-font-weight: bold;");
+                Label lblRep = new Label("Réponse : " + r.getreponseDonnee()); // Vérifiez l'orthographe exacte dans Repond.java
+                lblRep.setWrapText(true);
+                bloc.getChildren().addAll(lblEtu, lblRep);
+                layout.getChildren().add(bloc);
+            }
+        }
+
+        dialog.getDialogPane().setContent(new ScrollPane(layout));
+        dialog.showAndWait();
+    }
+
+    @FXML
+    private void exporterCSV() {
+        Sondage selection = tableSondages.getSelectionModel().getSelectedItem();
+        if (selection == null) return;
+
+        FileChooser fc = new FileChooser();
+        fc.setInitialFileName("Export_" + selection.getNomSondage() + ".csv");
+        File file = fc.showSaveDialog(tableSondages.getScene().getWindow());
+        
+        if (file != null) {
+            try (PrintWriter writer = new PrintWriter(file)) {
+                writer.println("Etudiant;Sondage;Reponse");
+                for (Repond r : Repond.ListRepond) {
+                    if (r.getSondage().equals(selection)) {
+                        writer.println(r.getEtudiant().getNomComplet() + ";" + selection.getNomSondage() + ";" + r.getreponseDonnee());
+                    }
+                }
+            } catch (Exception e) { e.printStackTrace(); }
+        }
+    }
+}
